@@ -818,3 +818,26 @@
 .site-footer .footer-brand{grid-column:auto;}
 .site-footer small{grid-column:auto;border-top:0;padding-top:0;margin-left:auto;}
 @media(max-width:650px){.site-footer{flex-direction:column;align-items:flex-start;padding:22px 5%;gap:8px}.site-footer small{margin-left:0;border-top:1px solid var(--border);padding-top:12px;width:100%;margin-top:8px}}
+
+/* ===== Category browsing upgrade ===== */
+.category-subchips{display:flex;gap:9px;overflow-x:auto;padding:4px 1px 13px;margin-bottom:3px;scrollbar-width:thin;white-space:nowrap}
+.subcategory-chip{border:1px solid var(--border);border-radius:999px;background:#fff;color:#52675b;padding:9px 15px;font-size:12px;font-weight:600;flex:0 0 auto}
+.subcategory-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+.browse-controls{display:flex;align-items:center;gap:10px}
+.sort-control,.browse-filter-button{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 11px;color:var(--ink);font-size:12px;font-weight:600}
+.sort-control select{border:0;background:transparent;color:var(--ink);font-size:12px;max-width:180px;outline:none}
+.browse-filter-button{position:relative}
+.filter-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:50%;background:var(--green);color:white;font-size:10px;padding:0 4px}
+.brand-filter-modal{position:fixed;inset:0;z-index:75;background:#14251b80;display:flex;align-items:center;justify-content:center;padding:16px}
+.brand-filter-modal.hidden{display:none}
+.brand-filter-card{width:min(440px,100%);max-height:min(85vh,680px);display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.brand-filter-header{display:flex;align-items:center;justify-content:space-between}
+.brand-filter-header h2{font-size:20px;margin:0}
+.brand-filter-header button{border:0;background:transparent;font-size:27px;color:var(--muted)}
+.brand-filter-subtitle{font-size:12px;color:var(--muted);margin:8px 0 13px}
+#brandSearchInput{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:12px}
+.brand-filter-choices{overflow:auto;display:grid;gap:2px;min-height:120px;max-height:45vh}
+.brand-choice{display:flex;align-items:center;gap:10px;padding:10px 5px;border-bottom:1px solid #eef4f0;font-size:13px}
+.brand-choice input{accent-color:var(--green);width:17px;height:17px}
+.brand-filter-actions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px;margin-top:10px}
+@media(max-width:650px){.catalog-toolbar{gap:8px;align-items:center}.browse-controls{gap:7px}.sort-control,.browse-filter-button{min-width:42px;justify-content:center;padding:9px 10px}.sort-control select{max-width:36px;width:36px;appearance:none;font-size:0}.sort-control select option{font-size:14px}.control-label{display:none}.browse-filter-button span:first-child,.sort-control .control-icon{font-size:18px}.category-subchips{padding-bottom:11px}.brand-filter-card{align-self:flex-end;border-radius:18px 18px 0 0;max-height:80vh;margin:0 -16px -16px;width:calc(100% + 32px)}.brand-filter-modal{align-items:flex-end;padding:16px 16px 0}}

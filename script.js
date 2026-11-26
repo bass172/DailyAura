@@ -49,6 +49,8 @@ let cart = [];
 
 let currentQuery = "";
 let selectedCategory = "All";
+let selectedSubcategory = "All";
+let stagedBrandFilters = new Set();
 
 let activeBrandFilters = new Set();
 let activeDiscounts = new Set();
@@ -485,7 +487,7 @@ function productCard(g) {
 function renderCategories() {
   const tiles = $("categoryTiles");
 
-  tiles.innerHTML = CATEGORY_META.map(c => `
+  tiles.innerHTML = `<button class="category-tile all-products-tile" data-category="All"><span class="category-icon">🛍️</span><strong>All Products</strong></button>` + CATEGORY_META.map(c => `
     <button class="category-tile" data-category="${safeText(c.name)}">
       <span class="category-icon">${c.icon}</span>
       <strong>${safeText(c.name)}</strong>
@@ -568,6 +570,7 @@ function showPage(page) {
 
 function searchProducts(query) {
   currentQuery = query.trim();
+  selectedSubcategory = "All";
 
   selectedCategory = "All";
 document.querySelectorAll(".nav-category").forEach(button => {
@@ -674,15 +677,15 @@ function getFilteredProducts() {
     /* Sorting */
   const sort = $("sortSelect")?.value || "popular";
 
-  if (sort === "price-asc") {
-    list.sort((a, b) => a.price - b.price);
-  } else if (sort === "price-desc") {
-    list.sort((a, b) => b.price - a.price);
-  } else if (sort === "discount-desc" || (sort === "popular" && selectedCategory === "Offers")) {
-    list.sort((a, b) => discountOf(b) - discountOf(a));
-  } else if (sort === "name") {
-    list.sort((a, b) => a.name.localeCompare(b.name));
+  if (selectedSubcategory !== "All") {
+    list = list.filter(p => p.subcategory === selectedSubcategory);
   }
+
+  if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  else if (sort === "name-asc" || sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === "name-desc") list.sort((a, b) => b.name.localeCompare(a.name));
+  else if (sort === "discount-desc" || (sort === "popular" && selectedCategory === "Offers")) list.sort((a, b) => discountOf(b) - discountOf(a));
 
   return groupProducts(list);
   }
@@ -722,14 +725,61 @@ function renderResults() {
   );
 
   renderFilterOptions();
+  renderCategorySubchips();
+  updateBrandFilterBadge();
 }
+
+function getCurrentCategoryProducts() {
+  let base = products.filter(p => p.active);
+  if (selectedCategory !== "All" && selectedCategory !== "Offers") base = base.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
+  if (selectedCategory === "Offers") base = base.filter(p => discountOf(p) > 0);
+  if (currentQuery) {
+    const q = currentQuery.toLowerCase().trim();
+    base = base.filter(p => [p.name,p.brand,p.category,p.subcategory,p.variant].join(" ").toLowerCase().includes(q));
+  }
+  return base;
+}
+
+function renderCategorySubchips() {
+  const container = $("categorySubchips");
+  if (!container) return;
+  const inCategory = getCurrentCategoryProducts();
+  const subs = [...new Set(inCategory.map(p => p.subcategory).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const chips = [{name: selectedCategory === "All" ? "All Products" : `All ${selectedCategory}`, value:"All"}, ...subs.map(s=>({name:s,value:s}))];
+  container.innerHTML = chips.map(chip => `<button type="button" class="subcategory-chip ${selectedSubcategory === chip.value ? "active" : ""}" data-subcategory="${safeText(chip.value)}">${safeText(chip.name)}</button>`).join("");
+  container.classList.toggle("hidden", selectedCategory === "All" && !currentQuery);
+}
+
+function brandsForCurrentView() {
+  return [...new Set(getCurrentCategoryProducts().filter(p => selectedSubcategory === "All" || p.subcategory === selectedSubcategory).map(p => p.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+}
+
+function renderBrandFilterChoices(search="") {
+  const target = $("brandFilterChoices");
+  if (!target) return;
+  const brands = brandsForCurrentView().filter(b => b.toLowerCase().includes(search.toLowerCase()));
+  target.innerHTML = brands.length ? brands.map(b => `<label class="brand-choice"><input type="checkbox" value="${safeText(b)}" ${stagedBrandFilters.has(b) ? "checked" : ""}><span>${safeText(b)}</span></label>`).join("") : `<p class="muted">No brands match your search.</p>`;
+}
+
+function updateBrandFilterBadge() {
+  const badge = $("brandFilterBadge");
+  if (!badge) return;
+  badge.textContent = activeBrandFilters.size;
+  badge.classList.toggle("hidden", activeBrandFilters.size === 0);
+}
+
+function openBrandFilters() {
+  stagedBrandFilters = new Set(activeBrandFilters);
+  $("brandSearchInput").value = "";
+  renderBrandFilterChoices();
+  $("brandFilterModal").classList.remove("hidden");
+}
+function closeBrandFilters() { $("brandFilterModal").classList.add("hidden"); }
 
 /* ---------- FILTER OPTIONS ---------- */
 
 function renderFilterOptions() {
-  const brands = [
-    ...new Set(products.map(p => p.brand).filter(Boolean))
-  ].sort();
+  const brands = brandsForCurrentView();
 
   const categories = [
     ...new Set(products.map(p => p.category).filter(Boolean))
@@ -1263,6 +1313,7 @@ function showToast(message) {
 
 function clearFilters() {
   activeBrandFilters.clear();
+  selectedSubcategory = "All";
   activeDiscounts.clear();
   activeCategoryFilters.clear();
   activeSubcategoryFilters.clear();
@@ -1280,6 +1331,7 @@ function clearFilters() {
 
 function selectCategory(category) {
   selectedCategory = category;
+  selectedSubcategory = "All";
 
   currentQuery = "";
 
@@ -1402,6 +1454,28 @@ function bindEvents() {
   /* Product modal */
   $("closeProductBtn").onclick = () =>
     $("productModal").classList.add("hidden");
+
+  /* Category subcategory chips */
+  $("categorySubchips").addEventListener("click", e => {
+    const chip = e.target.closest("[data-subcategory]");
+    if (!chip) return;
+    selectedSubcategory = chip.dataset.subcategory;
+    activeBrandFilters.clear();
+    renderResults();
+  });
+
+  /* Category-scoped brand filter dialog */
+  $("openBrandFilter").onclick = openBrandFilters;
+  $("closeBrandFilter").onclick = closeBrandFilters;
+  $("brandFilterModal").addEventListener("click", e => { if (e.target === $("brandFilterModal")) closeBrandFilters(); });
+  $("brandSearchInput").addEventListener("input", e => renderBrandFilterChoices(e.target.value));
+  $("brandFilterChoices").addEventListener("change", e => {
+    const cb = e.target.closest("input[type=checkbox]");
+    if (!cb) return;
+    cb.checked ? stagedBrandFilters.add(cb.value) : stagedBrandFilters.delete(cb.value);
+  });
+  $("resetBrandFilter").onclick = () => { stagedBrandFilters.clear(); renderBrandFilterChoices($("brandSearchInput").value); };
+  $("applyBrandFilter").onclick = () => { activeBrandFilters = new Set(stagedBrandFilters); closeBrandFilters(); renderResults(); };
 
   /* Sorting */
   $("sortSelect").onchange = renderResults;
