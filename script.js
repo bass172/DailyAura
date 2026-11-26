@@ -934,7 +934,7 @@ function renderCart() {
             <span>${item.qty}</span>
             <button data-cart-inc="${safeText(item.key)}" aria-label="Increase quantity">+</button>
           </div>
-          <button class="remove-item" data-cart-remove="${safeText(item.key)}">Remove</button>
+          <button class="remove-item" data-cart-remove="${safeText(item.key)}" aria-label="Remove ${safeText(item.name)} from cart" title="Remove item from cart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
         </div>
       </div>`;
     }).join("");

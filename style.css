@@ -748,3 +748,8 @@
   .cart-item-actions .quantity-controls { gap: 3px; }
   .cart-item-actions .quantity-controls button { width: 25px; height: 25px; }
 }
+
+/* Cart remove action: icon-only dustbin */
+.cart-item-actions .remove-item { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 8px; color: #b34c58; background: #fff; padding: 5px; cursor: pointer; transition: background .15s, border-color .15s; }
+.cart-item-actions .remove-item:hover { background: #fff4f4; border-color: #e8c5c9; }
+.cart-item-actions .remove-item svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
