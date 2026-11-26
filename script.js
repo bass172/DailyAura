@@ -1,0 +1,1637 @@
+/* ---------- DAILY AURA STOREFRONT ---------- */
+
+const GOOGLE_SHEET_CSV_URLS = [
+  // Skincare
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=112838807&single=true&output=csv",
+
+  // Fragrance
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=1370378453&single=true&output=csv",
+
+  // Makeup
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=0&single=true&output=csv",
+
+  // Haircare
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=1455715592&single=true&output=csv",
+
+  // Personal Care
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=799270796&single=true&output=csv"
+];
+
+const WHATSAPP_NUMBER = "918094595136";
+
+/* ---------- SAMPLE PRODUCTS ---------- */
+
+const SAMPLE_PRODUCTS = [
+  {id:"sample-1",name:"Pond's Super Light Gel Moisturizer",brand:"Pond's",category:"Skincare",subcategory:"Moisturizer",variant:"100 g",mrp:299,price:239,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-2",name:"Nivea Soft Cream",brand:"Nivea",category:"Skincare",subcategory:"Cream",variant:"200 ml",mrp:399,price:339,image:"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-3",name:"L'Oreal Hyaluron Moisture Serum",brand:"L'Oreal",category:"Skincare",subcategory:"Serum",variant:"30 ml",mrp:799,price:599,image:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-4",name:"Himalaya Purifying Neem Face Wash",brand:"Himalaya",category:"Skincare",subcategory:"Face Wash",variant:"150 ml",mrp:160,price:130,image:"https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-5",name:"Colgate Strong Teeth Toothpaste",brand:"Colgate",category:"FMCG",subcategory:"Oral Care",variant:"200 g",mrp:150,price:129,image:"https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-6",name:"Lakme Matte Lipstick",brand:"Lakme",category:"Makeup",subcategory:"Lipstick",variant:"3.6 g",mrp:499,price:399,image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-7",name:"Dove Nourishing Shampoo",brand:"Dove",category:"Haircare",subcategory:"Shampoo",variant:"340 ml",mrp:399,price:319,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
+  {id:"sample-8",name:"Nivea Fresh Deodorant",brand:"Nivea",category:"Men's Grooming",subcategory:"Deodorant",variant:"150 ml",mrp:249,price:199,image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80",featured:true,active:true}
+];
+
+/* ---------- CATEGORIES ---------- */
+
+const CATEGORY_META = [
+  {name:"Makeup",icon:"💄"},
+  {name:"Skincare",icon:"🧴"},
+  {name:"Haircare",icon:"🌿"},
+  {name:"Personal Care",icon:"🫧"},
+  {name:"Fragrance",icon:"🌸"},
+];
+
+/* ---------- STATE ---------- */
+
+let products = [];
+let cart = [];
+
+let currentQuery = "";
+let selectedCategory = "All";
+
+let activeBrandFilters = new Set();
+let activeDiscounts = new Set();
+let activeCategoryFilters = new Set();
+let activeSubcategoryFilters = new Set();
+
+let showNewArrivalsOnly = false;
+
+let detailProduct = null;
+let detailQty = 1;
+let detailVariantIndex = 0;
+const selectedVariants = new Map();
+
+function productGroupKey(p) {
+  return [p.name.toLowerCase(), p.brand.toLowerCase(), p.category.toLowerCase()].join("||");
+}
+
+function getSelectedVariantForGroup(group) {
+  const selectedId = selectedVariants.get(group.groupKey);
+  return group.rows.find(v => String(v.id) === String(selectedId)) || group.base;
+}
+
+const $ = id => document.getElementById(id);
+
+const money = value =>
+  "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 0
+  });
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function discountOf(p) {
+  return p.mrp > p.price
+    ? Math.round((p.mrp - p.price) * 100 / p.mrp)
+    : 0;
+}
+
+/* ---------- PRODUCT NORMALIZATION ---------- */
+
+function normalizeProduct(raw, index) {
+  const data = {};
+
+  Object.keys(raw).forEach(key => {
+    data[key.trim().toLowerCase()] = raw[key];
+  });
+
+  const get = (...keys) => {
+    for (const key of keys) {
+      const value = data[key.toLowerCase()];
+      if (value !== undefined && value !== "") return value;
+    }
+    return "";
+  };
+
+  const yes = value =>
+    ["yes", "true", "1", "y"].includes(
+      String(value || "").trim().toLowerCase()
+    );
+
+  return {
+    id: String(get("ProductID", "id") || index + 1),
+
+    name: String(get("ProductName", "name") || "Product"),
+
+    brand: String(get("Brand", "brand") || "Other"),
+
+    category: String(get("Category", "category") || "Other"),
+
+    subcategory: String(get("Subcategory", "subcategory") || ""),
+
+    variant: String(
+      get("VariantValues", "variant", "VariantName") || ""
+    ),
+
+    mrp: Number(get("MRP", "mrp")) || 0,
+
+    price: Number(get("SellingPrice", "price")) || 0,
+
+    image: String(get("ImageURL", "image") || ""),
+
+    featured: yes(get("Featured")) || yes(get("Bestseller")),
+
+    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),
+
+    active: true
+  };
+}
+
+/* ---------- CSV LOADER ---------- */
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+
+    if (c === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (c === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((c === "\n" || c === "\r") && !quoted) {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+
+      row.push(cell);
+
+      if (row.some(v => v.trim() !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      cell = "";
+    } else {
+      cell += c;
+    }
+  }
+
+  if (cell.length || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+
+  if (!rows.length) return [];
+
+  const headers = rows.shift().map(h => h.trim());
+
+  return rows.map(r =>
+    Object.fromEntries(
+      headers.map((h, i) => [h, (r[i] || "").trim()])
+    )
+  );
+}
+
+async function loadGoogleSheetProducts() {
+  try {
+    const results = await Promise.allSettled(
+      GOOGLE_SHEET_CSV_URLS.map(async (url) => {
+        const res = await fetch(url, { cache: "no-store" });
+
+        if (!res.ok) {
+          throw new Error("Sheet request failed");
+        }
+
+        const csv = await res.text();
+
+        return parseCSV(csv)
+          .map(normalizeProduct)
+          .filter(p => p.active);
+      })
+    );
+
+    let allProducts = [];
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        allProducts = allProducts.concat(result.value);
+      } else {
+        console.warn(
+          "Failed to load Google Sheet:",
+          index + 1,
+          result.reason
+        );
+      }
+    });
+
+    if (allProducts.length > 0) {
+      products = allProducts;
+    } else {
+      products = SAMPLE_PRODUCTS.map(normalizeProduct);
+    }
+
+    const failedSheets = results.filter(
+      result => result.status === "rejected"
+    ).length;
+
+    if (failedSheets > 0) {
+      console.warn(
+        failedSheets + " Google Sheet(s) failed to load."
+      );
+    }
+
+  } catch (error) {
+    console.error("Product loading error:", error);
+    products = SAMPLE_PRODUCTS.map(normalizeProduct);
+  }
+}
+
+/* ---------- PRODUCT IMAGES ---------- */
+
+function productImage(p) {
+  return p.image
+    ? `<img class="product-image"
+        src="${safeText(p.image)}"
+        alt="${safeText(p.name)}"
+        loading="lazy"
+        onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden')">`
+    : "";
+}
+
+/* ---------- GROUP PRODUCT VARIANTS ---------- */
+
+function groupProducts(rows) {
+  const map = new Map();
+
+  rows.forEach(p => {
+    const key = productGroupKey(p);
+
+    if (!map.has(key)) {
+      map.set(key, {
+        groupKey: key,
+        name: p.name,
+        brand: p.brand,
+        category: p.category,
+        subcategory: p.subcategory,
+        image: p.image,
+        featured: p.featured,
+        newArrival: p.newArrival,
+        rows: []
+      });
+    }
+
+    const g = map.get(key);
+
+    g.rows.push(p);
+
+    if (!g.image && p.image) {
+      g.image = p.image;
+    }
+
+    if (p.featured) {
+      g.featured = true;
+    }
+
+    if (p.newArrival) {
+      g.newArrival = true;
+    }
+  });
+
+  return [...map.values()].map(g => {
+    g.rows.sort((a, b) => a.price - b.price);
+
+    g.base = g.rows[0];
+    const selectedId = selectedVariants.get(g.groupKey);
+    g.base = g.rows.find(v => String(v.id) === String(selectedId)) || g.base;
+    g.price = g.base.price;
+    g.mrp = g.base.mrp;
+    g.variant = g.base.variant;
+    g.id = g.base.id;
+
+    return g;
+  });
+}
+
+/* ---------- PRODUCT CARD ---------- */
+function getCartQuantity(productId) {
+  const item = cart.find(
+    x => String(x.id) === String(productId)
+  );
+
+  return item ? item.qty : 0;
+}
+
+function updateCardQuantityUI(card, productId) {
+  const qty = getCartQuantity(productId);
+  const actions = card.querySelector(".card-actions");
+  const detailsButton = card.querySelector(".details-button");
+
+  if (!actions) return;
+
+  actions.innerHTML = `
+    ${
+      qty > 0
+        ? `
+          <div class="card-quantity-control">
+            <button
+              class="card-qty-btn"
+              data-card-dec="${safeText(productId)}"
+            >−</button>
+
+            <span class="card-qty-value">${qty}</span>
+
+            <button
+              class="card-qty-btn"
+              data-card-inc="${safeText(productId)}"
+            >+</button>
+          </div>
+        `
+        : `
+          <button
+            class="add-button"
+            data-add="${safeText(productId)}"
+          >
+            + Add to cart
+          </button>
+        `
+    }
+
+    <button
+      class="details-button"
+      data-details="${safeText(productId)}"
+    >
+      Details
+    </button>
+  `;
+}
+function productCard(g) {
+  const p = getSelectedVariantForGroup(g);
+  const d = discountOf(p);
+
+  const hasVariants = g.rows.length > 1;
+
+  return `
+    <article class="product-card">
+      <div class="product-image-wrap">
+        <span class="badge" data-card-discount>
+          ${d ? `${d}% OFF` : ""}
+        </span>
+
+        ${productImage(g)}
+
+        <span class="product-placeholder ${g.image ? "hidden" : ""}">
+          🧴
+        </span>
+      </div>
+
+      <div class="product-info">
+        <div class="product-brand">${safeText(g.brand)}</div>
+
+        <div class="product-name">${safeText(g.name)}</div>
+
+        ${
+          hasVariants
+            ? `
+              <label class="card-variant-label">
+                Choose Size
+                <select class="card-variant-select" data-group-key="${safeText(g.groupKey)}">
+                  ${g.rows.map(v => `
+                    <option
+                      value="${safeText(v.id)}"
+                      data-price="${v.price}"
+                      data-mrp="${v.mrp}"
+                      data-variant="${safeText(v.variant)}"
+                      ${v.id === p.id ? "selected" : ""}
+                    >
+                      ${safeText(v.variant)} — ${money(v.price)}
+                    </option>
+                  `).join("")}
+                </select>
+              </label>
+            `
+            : `
+              <p class="product-variant">
+                ${safeText(p.variant || p.subcategory || "")}
+              </p>
+            `
+        }
+
+        <div class="price-line">
+          <span class="price" data-card-price>
+            ${money(p.price)}
+          </span>
+
+          <span class="mrp" data-card-mrp>
+            ${p.mrp > p.price ? money(p.mrp) : ""}
+          </span>
+
+          <span class="discount" data-card-discount-text>
+            ${d ? `${d}% OFF` : ""}
+          </span>
+        </div>
+
+       <div class="card-actions">
+
+  ${
+    getCartQuantity(p.id) > 0
+      ? `
+        <div class="card-quantity-control">
+          <button
+            class="card-qty-btn"
+            data-card-dec="${safeText(p.id)}"
+          >−</button>
+
+          <span class="card-qty-value">
+            ${getCartQuantity(p.id)}
+          </span>
+
+          <button
+            class="card-qty-btn"
+            data-card-inc="${safeText(p.id)}"
+          >+</button>
+        </div>
+      `
+      : `
+        <button
+          class="add-button"
+          data-add="${safeText(p.id)}"
+        >
+          + Add to cart
+        </button>
+      `
+  }
+
+  <button
+    class="details-button"
+    data-details="${safeText(p.id)}"
+  >
+    Details
+  </button>
+
+</div>
+      </div>
+    </article>
+  `;
+}
+
+/* ---------- HOMEPAGE CATEGORIES ---------- */
+
+function renderCategories() {
+  const tiles = $("categoryTiles");
+
+  tiles.innerHTML = CATEGORY_META.map(c => `
+    <button class="category-tile" data-category="${safeText(c.name)}">
+      <span class="category-icon">${c.icon}</span>
+      <strong>${safeText(c.name)}</strong>
+    </button>
+  `).join("");
+}
+
+/* ---------- HOMEPAGE BESTSELLERS ---------- */
+
+function renderHomeProducts() {
+  const active = products.filter(p => p.active);
+
+  const selected = active.some(p => p.featured)
+    ? active.filter(p => p.featured)
+    : active;
+
+  const featured = groupProducts(selected).slice(0, 8);
+
+  $("homeProductGrid").innerHTML =
+    featured.map(productCard).join("") ||
+    emptyMessageHTML();
+}
+
+/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
+
+function renderNewArrivals() {
+  const arrivals = products.filter(p => p.active && p.newArrival);
+
+  const grouped = groupProducts(arrivals).slice(0, 8);
+
+  const grid = $("newArrivalsGrid");
+
+  if (!grid) return;
+
+  grid.innerHTML = grouped.map(productCard).join("") ||
+    `<div class="muted">New arrivals will appear here when marked in your Google Sheet.</div>`;
+}
+
+/* ---------- PAGE NAVIGATION ---------- */
+
+function showPage(page) {
+  $("homePage").classList.toggle(
+    "active-page",
+    page === "home"
+  );
+
+  $("resultsPage").classList.toggle(
+    "active-page",
+    page === "results"
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* ---------- SEARCH ---------- */
+
+function searchProducts(query) {
+  currentQuery = query.trim();
+
+  selectedCategory = "All";
+document.querySelectorAll(".nav-category").forEach(button => {
+  button.classList.toggle(
+    "active",
+    button.dataset.category === "All"
+  );
+});
+  activeBrandFilters.clear();
+  activeDiscounts.clear();
+  activeCategoryFilters.clear();
+  activeSubcategoryFilters.clear();
+
+  showNewArrivalsOnly = false;
+
+  document.querySelectorAll(
+    ".discount-filter"
+  ).forEach(cb => cb.checked = false);
+
+  renderResults();
+  showPage("results");
+}
+
+/* ---------- FILTERING ---------- */
+
+function getFilteredProducts() {
+  let list = products.filter(p => p.active);
+
+  /* Search */
+  if (currentQuery) {
+    const q = currentQuery
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, " ");
+
+    list = list.filter(p => {
+      const searchableText = [
+        p.id,
+        p.name,
+        p.brand,
+        p.category,
+        p.subcategory,
+        p.variant
+      ]
+        .join(" ")
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+
+      return searchableText.includes(q);
+    });
+  }
+
+  /* Category */
+  if (
+    selectedCategory !== "All" &&
+    selectedCategory !== "Offers"
+  ) {
+    list = list.filter(
+      p => p.category.toLowerCase() ===
+        selectedCategory.toLowerCase()
+    );
+  }
+
+  /* Offers */
+  if (selectedCategory === "Offers") {
+    list = list.filter(p => discountOf(p) > 0);
+  }
+
+  /* New Arrivals */
+  if (showNewArrivalsOnly) {
+    list = list.filter(p => p.newArrival);
+  }
+
+  /* Brand */
+  if (activeBrandFilters.size) {
+    list = list.filter(
+      p => activeBrandFilters.has(p.brand)
+    );
+  }
+
+  /* Category filters */
+  if (activeCategoryFilters.size) {
+    list = list.filter(
+      p => activeCategoryFilters.has(p.category)
+    );
+  }
+
+  /* Subcategory filters */
+  if (activeSubcategoryFilters.size) {
+    list = list.filter(
+      p => activeSubcategoryFilters.has(p.subcategory)
+    );
+  }
+
+  /* Discount filters */
+  if (activeDiscounts.size) {
+    const minimum = Math.max(...activeDiscounts);
+
+    list = list.filter(
+      p => discountOf(p) >= minimum
+    );
+  }
+
+    /* Sorting */
+  const sort = $("sortSelect")?.value || "popular";
+
+  if (sort === "price-asc") {
+    list.sort((a, b) => a.price - b.price);
+  } else if (sort === "price-desc") {
+    list.sort((a, b) => b.price - a.price);
+  } else if (sort === "discount-desc" || (sort === "popular" && selectedCategory === "Offers")) {
+    list.sort((a, b) => discountOf(b) - discountOf(a));
+  } else if (sort === "name") {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  return groupProducts(list);
+  }
+
+  
+/* ---------- RESULTS PAGE ---------- */
+
+function renderResults() {
+  const list = getFilteredProducts();
+
+  let title;
+
+  if (showNewArrivalsOnly) {
+    title = "New Arrivals";
+  } else if (currentQuery) {
+    title = `Results for “${currentQuery}”`;
+  } else if (selectedCategory === "All") {
+    title = "All products";
+  } else {
+    title = selectedCategory;
+  }
+
+  $("resultsTitle").textContent = title;
+
+  $("resultsMeta").textContent =
+    `${list.length} product${list.length === 1 ? "" : "s"} found`;
+
+  $("resultCount").textContent =
+    `${list.length} products`;
+
+  $("resultsGrid").innerHTML =
+    list.map(productCard).join("");
+
+  $("emptyResults").classList.toggle(
+    "hidden",
+    list.length > 0
+  );
+
+  renderFilterOptions();
+}
+
+/* ---------- FILTER OPTIONS ---------- */
+
+function renderFilterOptions() {
+  const brands = [
+    ...new Set(products.map(p => p.brand).filter(Boolean))
+  ].sort();
+
+  const categories = [
+    ...new Set(products.map(p => p.category).filter(Boolean))
+  ].sort();
+
+  /* Brand filters */
+  $("brandFilters").innerHTML = brands.map(b => `
+    <label>
+      <input
+        type="checkbox"
+        class="brand-filter"
+        value="${safeText(b)}"
+        ${activeBrandFilters.has(b) ? "checked" : ""}
+      >
+      ${safeText(b)}
+    </label>
+  `).join("");
+
+  /* Category filters */
+  $("categoryFilters").innerHTML = categories.map(c => `
+    <label>
+      <input
+        type="checkbox"
+        class="category-filter"
+        value="${safeText(c)}"
+        ${activeCategoryFilters.has(c) ? "checked" : ""}
+      >
+      ${safeText(c)}
+    </label>
+  `).join("");
+
+  /* Subcategory filters */
+  const subcategorySource = products.filter(p => {
+    if (!p.subcategory) return false;
+
+    if (
+      selectedCategory !== "All" &&
+      selectedCategory !== "Offers"
+    ) {
+      return p.category.toLowerCase() ===
+        selectedCategory.toLowerCase();
+    }
+
+    if (activeCategoryFilters.size) {
+      return activeCategoryFilters.has(p.category);
+    }
+
+    return true;
+  });
+
+  const subcategories = [
+    ...new Set(
+      subcategorySource.map(p => p.subcategory).filter(Boolean)
+    )
+  ].sort();
+
+  const subcategoryContainer = $("subcategoryFilters");
+
+  if (subcategoryContainer) {
+    subcategoryContainer.innerHTML = subcategories.map(s => `
+      <label>
+        <input
+          type="checkbox"
+          class="subcategory-filter"
+          value="${safeText(s)}"
+          ${activeSubcategoryFilters.has(s) ? "checked" : ""}
+        >
+        ${safeText(s)}
+      </label>
+    `).join("");
+  }
+  }
+
+/* ---------- EMPTY STATE ---------- */
+
+function emptyMessageHTML() {
+  return `
+    <div class="empty-state">
+      <span>⌕</span>
+      <h3>No products yet</h3>
+      <p>Products will appear here after your Google Sheet is connected.</p>
+    </div>
+  `;
+}
+
+/* ---------- CART ---------- */
+
+function addToCart(id, variantOverride, quantity = 1) {
+  const p = products.find(
+    x => String(x.id) === String(id)
+  );
+
+  if (!p) return;
+
+  const variant = variantOverride || p.variant || "";
+
+  const key = `${p.id}__${variant}`;
+
+  const existing = cart.find(x => x.key === key);
+
+ if (existing) {
+  existing.qty += quantity;
+} else {
+    cart.push({
+      key,
+      id: p.id,
+      name: p.name,
+      brand: p.brand,
+      variant,
+      image: p.image,
+      price: p.price,
+      mrp: p.mrp,
+      qty: quantity
+    });
+  }
+
+  saveCart();
+  renderCart();
+
+  renderHomeProducts();
+  renderNewArrivals();
+
+  if ($("resultsPage").classList.contains("active-page")) {
+    renderResults();
+  }
+
+  showToast(`${p.name} added to cart`);
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(
+      "dailyaura_cart",
+      JSON.stringify(cart)
+    );
+  } catch (e) {
+    console.warn("Cart could not be saved", e);
+  }
+}
+
+function loadCart() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("dailyaura_cart") || "[]"
+    );
+
+    if (Array.isArray(saved)) {
+      cart = saved;
+    }
+  } catch {
+    cart = [];
+  }
+}
+
+function cartTotal() {
+  return cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
+}
+
+function cartMrpTotal() {
+  return cart.reduce(
+    (sum, item) => sum + Math.max(item.mrp || item.price, item.price) * item.qty,
+    0
+  );
+}
+
+function cartSavings() {
+  return Math.max(0, cartMrpTotal() - cartTotal());
+}
+
+function cartDiscountPercent() {
+  const mrpTotal = cartMrpTotal();
+  return mrpTotal > 0 ? Math.round((cartSavings() / mrpTotal) * 100) : 0;
+}
+
+function renderCart() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const subtotal = cartTotal();
+  const totalMrp = cartMrpTotal();
+  const savings = cartSavings();
+  const discountPercent = cartDiscountPercent();
+
+  $("cartCount").textContent = count;
+  $("drawerCartCount").textContent = count ? `(${count})` : "";
+  $("cartSubtotal").textContent = money(subtotal);
+  $("cartTotalMrp").textContent = money(totalMrp);
+  $("cartSavings").textContent = money(savings);
+  $("cartDiscountPercent").textContent = `${discountPercent}% OFF`;
+  $("cartOrderTotal").textContent = money(subtotal);
+
+  if (!cart.length) {
+    $("cartItems").innerHTML = `
+      <div class="empty-state">
+        <span>🛒</span>
+        <h3>Your cart is empty</h3>
+        <p>Add something you love.</p>
+      </div>
+    `;
+  } else {
+    $("cartItems").innerHTML = cart.map(item => {
+      const mrp = Math.max(item.mrp || item.price, item.price);
+      const unitDiscount = mrp > 0 ? Math.round(((mrp - item.price) / mrp) * 100) : 0;
+      return `
+      <div class="cart-item">
+        <div class="cart-item-image">
+          ${item.image
+            ? `<img src="${safeText(item.image)}" alt="${safeText(item.name)}" onerror="this.remove()">`
+            : "🧴"}
+        </div>
+        <div class="cart-item-info">
+          <strong>${safeText(item.name)}</strong>
+          <small>${safeText(item.variant || "")}</small>
+          <div class="cart-item-price-line">
+            <span class="cart-item-price">${money(item.price)}</span>
+            ${mrp > item.price ? `<span class="cart-item-mrp">${money(mrp)}</span><span class="cart-item-discount">${unitDiscount}% off</span>` : ""}
+          </div>
+        </div>
+        <div class="cart-item-actions">
+          <div class="quantity-controls">
+            <button data-cart-dec="${safeText(item.key)}" aria-label="Decrease quantity">−</button>
+            <span>${item.qty}</span>
+            <button data-cart-inc="${safeText(item.key)}" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="remove-item" data-cart-remove="${safeText(item.key)}">Remove</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+}
+
+/* ---------- CART DRAWER ---------- */
+
+function openCart() {
+  renderCart();
+
+  $("overlay").classList.remove("hidden");
+
+  $("cartDrawer").classList.add("open");
+
+  $("cartDrawer").setAttribute("aria-hidden", "false");
+}
+
+function closeCart() {
+  $("cartDrawer").classList.remove("open");
+
+  $("cartDrawer").setAttribute("aria-hidden", "true");
+
+  $("overlay").classList.add("hidden");
+}
+
+/* ---------- CHECKOUT ---------- */
+
+function openCheckout() {
+  if (!cart.length) {
+    showToast("Your cart is empty");
+    return;
+  }
+
+  closeCart();
+
+  renderCheckoutSummary();
+
+  $("checkoutModal").classList.remove("hidden");
+}
+
+function renderCheckoutSummary() {
+  $("checkoutSummary").innerHTML =
+    cart.map(i => `
+      <div class="summary-row">
+        <span>
+          ${safeText(i.name)}
+          ${i.variant ? `(${safeText(i.variant)})` : ""}
+          × ${i.qty}
+        </span>
+
+        <strong>${money(i.price * i.qty)}</strong>
+      </div>
+    `).join("") +
+    `
+      <div class="summary-row">
+        <span>Total MRP</span>
+        <strong>${money(cartMrpTotal())}</strong>
+      </div>
+      <div class="summary-row summary-savings">
+        <span>Saving on MRP</span>
+        <strong>${money(cartSavings())}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Total discount</span>
+        <strong>${cartDiscountPercent()}% OFF</strong>
+      </div>
+      <div class="summary-row summary-total">
+        <span>Order total</span>
+        <strong>${money(cartTotal())}</strong>
+      </div>
+    `;
+}
+
+function whatsappCheckout(formData) {
+  const items = cart.map(i =>
+    `• ${i.name}${i.variant ? ` — ${i.variant}` : ""} × ${i.qty} = ${money(i.price * i.qty)}`
+  ).join("\n");
+
+  const text = `
+Hello DailyAura! I'd like to place an order:
+
+${items}
+
+Total Savings: ${money(cartSavings())}
+Order Total: ${money(cartTotal())}
+
+Customer: ${formData.name}
+Mobile: ${formData.phone}
+Address: ${formData.address}
+City/Town: ${formData.city}
+PIN Code: ${formData.pin}
+
+Please confirm availability and delivery details.
+`;
+
+  const url =
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+  window.open(url, "_blank", "noopener,noreferrer");
+
+  saveCart();
+  renderCart();
+
+  $("checkoutModal").classList.add("hidden");
+
+  showToast(
+    "WhatsApp opened. Your cart is saved until you clear it."
+  );
+}
+
+/* ---------- PRODUCT DETAILS ---------- */
+
+function openProductDetails(id) {
+  detailProduct = products.find(
+    p => String(p.id) === String(id)
+  );
+
+  if (!detailProduct) return;
+
+  detailQty = 1;
+
+  const group = groupProducts(
+    products.filter(
+      x =>
+        x.name === detailProduct.name &&
+        x.brand === detailProduct.brand &&
+        x.category === detailProduct.category
+    )
+  )[0];
+
+  const variants = group?.rows || [detailProduct];
+
+  const selectedIndex = variants.findIndex(
+    v => String(v.id) === String(id)
+  );
+
+  detailVariantIndex = selectedIndex >= 0
+    ? selectedIndex
+    : 0;
+
+  renderProductDetail();
+
+  $("productModal").classList.remove("hidden");
+}
+function renderProductDetail() {
+  const p = detailProduct;
+
+  const group = groupProducts(
+    products.filter(
+      x =>
+        x.name === p.name &&
+        x.brand === p.brand &&
+        x.category === p.category
+    )
+  )[0];
+
+  const variants = group?.rows || [p];
+
+  const selected =
+    variants[detailVariantIndex] || variants[0];
+
+  const d = discountOf(selected);
+
+  const content = $("productDetailContent");
+
+  content.innerHTML = `
+    <div class="product-detail">
+
+      <div class="detail-image">
+        ${selected.image
+          ? `<img src="${safeText(selected.image)}"
+              alt="${safeText(selected.name)}"
+              onerror="this.remove()">`
+          : "🧴"}
+      </div>
+
+      <div class="detail-content">
+
+        <p class="product-brand">
+          ${safeText(selected.brand)}
+        </p>
+
+        <h2 id="productModalTitle">
+          ${safeText(selected.name)}
+        </h2>
+
+        <p class="muted">
+          ${safeText(selected.subcategory || selected.category)}
+        </p>
+
+       <div class="price-line">
+  <span class="price">${money(selected.price)}</span>
+
+  ${selected.mrp > selected.price
+    ? `
+      <span class="mrp">${money(selected.mrp)}</span>
+      <span class="discount">${d}% OFF</span>
+    `
+    : ""}
+</div>
+
+${selected.mrp > selected.price
+  ? `
+    <p class="detail-saving">
+      🎉 You save ${money(selected.mrp - selected.price)} on this product
+    </p>
+  `
+  : ""}
+
+        ${variants.length > 1
+          ? `
+            <label>
+              Size / Variant
+
+              <select class="variant-select" id="detailVariant">
+                ${variants.map((v, i) => `
+                  <option value="${i}"
+                    ${i === detailVariantIndex ? "selected" : ""}>
+                    ${safeText(v.variant || "Variant")}
+                    — ${money(v.price)}
+                  </option>
+                `).join("")}
+              </select>
+            </label>
+          `
+          : `
+            <p class="product-variant">
+              ${safeText(selected.variant || "")}
+            </p>
+          `}
+
+        <div class="detail-quantity">
+          <span>Quantity</span>
+
+          <button id="detailQtyMinus">−</button>
+
+          <strong id="detailQty">${detailQty}</strong>
+
+          <button id="detailQtyPlus">+</button>
+        </div>
+
+        <button class="primary-button full-width"
+          id="detailAddBtn">
+          Add to cart · ${money(selected.price * detailQty)}
+        </button>
+
+        <p class="small-note">
+          Easy ordering and confirmation through WhatsApp.
+        </p>
+
+      </div>
+    </div>
+  `;
+
+  const variantEl = $("detailVariant");
+
+  if (variantEl) {
+    variantEl.onchange = () => {
+      detailVariantIndex = Number(variantEl.value);
+      renderProductDetail();
+    };
+  }
+
+  $("detailQtyMinus").onclick = () => {
+    detailQty = Math.max(1, detailQty - 1);
+    renderProductDetail();
+  };
+
+  $("detailQtyPlus").onclick = () => {
+    detailQty++;
+    renderProductDetail();
+  };
+
+    $("detailAddBtn").onclick = () => {
+    addToCart(
+      selected.id,
+      selected.variant,
+      detailQty
+    );
+
+    $("productModal").classList.add("hidden");
+  };
+}
+
+/* ---------- TOAST ---------- */
+
+function showToast(message) {
+  const t = $("toast");
+
+  t.textContent = message;
+
+  t.classList.add("show");
+
+  clearTimeout(showToast.timer);
+
+  showToast.timer = setTimeout(
+    () => t.classList.remove("show"),
+    2400
+  );
+}
+
+/* ---------- CLEAR FILTERS ---------- */
+
+function clearFilters() {
+  activeBrandFilters.clear();
+  activeDiscounts.clear();
+  activeCategoryFilters.clear();
+  activeSubcategoryFilters.clear();
+
+  showNewArrivalsOnly = false;
+
+  document.querySelectorAll(
+    ".brand-filter, .category-filter, .subcategory-filter, .discount-filter"
+  ).forEach(c => c.checked = false);
+
+  renderResults();
+}
+
+/* ---------- SELECT CATEGORY ---------- */
+
+function selectCategory(category) {
+  selectedCategory = category;
+
+  currentQuery = "";
+
+  activeBrandFilters.clear();
+  activeDiscounts.clear();
+  activeCategoryFilters.clear();
+  activeSubcategoryFilters.clear();
+
+  showNewArrivalsOnly = false;
+
+  // Update active category in the navigation bar
+  document.querySelectorAll(".nav-category").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === category
+    );
+  });
+
+  renderResults();
+
+  showPage("results");
+}
+/* ---------- VIEW ALL NEW ARRIVALS ---------- */
+
+function viewAllNewArrivals() {
+  currentQuery = "";
+
+  selectedCategory = "All";
+document.querySelectorAll(".nav-category").forEach(button => {
+  button.classList.toggle(
+    "active",
+    button.dataset.category === "All"
+  );
+});
+  activeBrandFilters.clear();
+  activeDiscounts.clear();
+  activeCategoryFilters.clear();
+  activeSubcategoryFilters.clear();
+
+  showNewArrivalsOnly = true;
+
+  document.querySelectorAll(
+    ".discount-filter"
+  ).forEach(cb => cb.checked = false);
+
+  renderResults();
+
+  showPage("results");
+}
+/* ---------- EVENTS ---------- */
+
+function bindEvents() {
+
+  /* Search */
+  $("searchForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    searchProducts($("searchInput").value);
+  });
+
+  /* Category navigation */
+  $("categoryNav").addEventListener("click", e => {
+    const b = e.target.closest("[data-category]");
+
+    if (b) {
+      document.querySelectorAll(".nav-category")
+        .forEach(x => x.classList.remove("active"));
+
+      b.classList.add("active");
+
+      selectCategory(b.dataset.category);
+    }
+  });
+
+  /* Homepage category tiles */
+  $("categoryTiles").addEventListener("click", e => {
+    const b = e.target.closest("[data-category]");
+
+    if (b) {
+      selectCategory(b.dataset.category);
+    }
+  });
+
+  /* Homepage buttons */
+  $("shopNowBtn").onclick =
+  $("promoShopBtn").onclick =
+  $("viewAllProducts").onclick =
+  $("viewAllCategories").onclick =
+    () => selectCategory("All");
+
+  /* New Arrivals View All */
+  const newArrivalsButton = $("viewNewArrivals");
+
+  if (newArrivalsButton) {
+    newArrivalsButton.onclick = viewAllNewArrivals;
+  }
+
+  /* Navigation and cart */
+  $("backHomeBtn").onclick = () => showPage("home");
+
+  $("openCartBtn").onclick = openCart;
+
+  $("closeCartBtn").onclick = closeCart;
+
+  $("continueShoppingBtn").onclick = closeCart;
+
+  $("overlay").onclick = closeCart;
+
+  $("checkoutBtn").onclick = openCheckout;
+
+  /* Checkout modal */
+  $("closeCheckoutBtn").onclick = () =>
+    $("checkoutModal").classList.add("hidden");
+
+  $("checkoutForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    whatsappCheckout(
+      Object.fromEntries(new FormData(e.target).entries())
+    );
+  });
+
+  /* Product modal */
+  $("closeProductBtn").onclick = () =>
+    $("productModal").classList.add("hidden");
+
+  /* Sorting */
+  $("sortSelect").onchange = renderResults;
+
+  /* Clear filters */
+  $("clearFiltersBtn").onclick = clearFilters;
+
+  $("emptyResetBtn").onclick = clearFilters;
+
+  /* Brand filters */
+  $("brandFilters").addEventListener("change", e => {
+    const c = e.target;
+
+    if (!c.matches(".brand-filter")) return;
+
+    c.checked
+      ? activeBrandFilters.add(c.value)
+      : activeBrandFilters.delete(c.value);
+
+    renderResults();
+  });
+
+  /* Category filters */
+  $("categoryFilters").addEventListener("change", e => {
+    const c = e.target;
+
+    if (!c.matches(".category-filter")) return;
+
+    c.checked
+      ? activeCategoryFilters.add(c.value)
+      : activeCategoryFilters.delete(c.value);
+
+    /* Reset subcategory selections when categories change */
+    activeSubcategoryFilters.clear();
+
+    renderResults();
+  });
+
+  /* Subcategory filters */
+  const subcategoryContainer = $("subcategoryFilters");
+
+  if (subcategoryContainer) {
+    subcategoryContainer.addEventListener("change", e => {
+      const c = e.target;
+
+      if (!c.matches(".subcategory-filter")) return;
+
+      c.checked
+        ? activeSubcategoryFilters.add(c.value)
+        : activeSubcategoryFilters.delete(c.value);
+
+      renderResults();
+    });
+  }
+
+  /* Discount filters */
+  document.querySelectorAll(".discount-filter").forEach(c => {
+    c.addEventListener("change", () => {
+      c.checked
+        ? activeDiscounts.add(Number(c.value))
+        : activeDiscounts.delete(Number(c.value));
+
+      renderResults();
+    });
+  });
+
+  /* Product card size selection */
+  document.body.addEventListener("change", e => {
+    const select = e.target.closest(".card-variant-select");
+
+    if (!select) return;
+
+    const card = select.closest(".product-card");
+    const option = select.selectedOptions[0];
+
+    const productId = select.value;
+
+    selectedVariants.set(select.dataset.groupKey, productId);
+
+    const price = Number(option.dataset.price) || 0;
+    const mrp = Number(option.dataset.mrp) || 0;
+
+    const discount = mrp > price
+      ? Math.round((mrp - price) * 100 / mrp)
+      : 0;
+
+    /* Update card quantity controls for the selected size */
+    updateCardQuantityUI(card, productId);
+
+    /* Update Details button for the selected size */
+    const detailsButton = card.querySelector(".details-button");
+
+    if (detailsButton) {
+      detailsButton.dataset.details = productId;
+    }
+
+    /* Update displayed price */
+    card.querySelector("[data-card-price]").textContent =
+      money(price);
+
+    card.querySelector("[data-card-mrp]").textContent =
+      mrp > price ? money(mrp) : "";
+
+    card.querySelector("[data-card-discount-text]").textContent =
+      discount ? `${discount}% OFF` : "";
+
+    /* Update discount badge */
+    const badge = card.querySelector(".badge");
+
+    if (badge) {
+      badge.textContent = discount ? `${discount}% OFF` : "";
+      badge.style.display = discount ? "" : "none";
+    }
+  });
+    /* Product and cart actions */
+  document.body.addEventListener("click", e => {
+
+    /* Product card quantity increase */
+    const cardInc = e.target.closest("[data-card-inc]");
+
+    if (cardInc) {
+      addToCart(cardInc.dataset.cardInc);
+      return;
+    }
+
+    /* Product card quantity decrease */
+    const cardDec = e.target.closest("[data-card-dec]");
+
+    if (cardDec) {
+      const productId = cardDec.dataset.cardDec;
+
+      const item = cart.find(
+        x => String(x.id) === String(productId)
+      );
+
+      if (item) {
+        item.qty--;
+
+        if (item.qty <= 0) {
+          cart = cart.filter(x => x !== item);
+        }
+      }
+
+      saveCart();
+      renderCart();
+
+      renderHomeProducts();
+      renderNewArrivals();
+
+      if ($("resultsPage").classList.contains("active-page")) {
+        renderResults();
+      }
+
+      return;
+    }
+
+    /* Add to cart */
+    const add = e.target.closest("[data-add]");
+
+    if (add) {
+      addToCart(add.dataset.add);
+      return;
+    }
+
+    /* Product details */
+    const detail = e.target.closest("[data-details]");
+
+    if (detail) {
+      openProductDetails(detail.dataset.details);
+      return;
+    }
+
+    /* Cart increase */
+    const inc = e.target.closest("[data-cart-inc]");
+
+    if (inc) {
+      const item = cart.find(
+        i => i.key === inc.dataset.cartInc
+      );
+
+      if (item) item.qty++;
+
+      saveCart();
+      renderCart();
+
+      return;
+    }
+
+    /* Cart decrease */
+    const dec = e.target.closest("[data-cart-dec]");
+
+    if (dec) {
+      const item = cart.find(
+        i => i.key === dec.dataset.cartDec
+      );
+
+      if (item) {
+        item.qty = Math.max(1, item.qty - 1);
+      }
+
+      saveCart();
+      renderCart();
+
+      return;
+    }
+
+   /* Remove cart item */
+const remove = e.target.closest("[data-cart-remove]");
+
+if (remove) {
+  cart = cart.filter(
+    i => i.key !== remove.dataset.cartRemove
+  );
+
+  saveCart();
+  renderCart();
+
+  // Refresh product card quantities immediately
+  renderHomeProducts();
+  renderNewArrivals();
+
+  if ($("resultsPage").classList.contains("active-page")) {
+    renderResults();
+  }
+
+  return;
+}
+  });
+
+  /* Footer year */
+  $("year").textContent = new Date().getFullYear();
+}
+
+/* ---------- INITIALIZATION ---------- */
+
+async function init() {
+  loadCart();
+
+  bindEvents();
+
+  renderCategories();
+
+  await loadGoogleSheetProducts();
+
+  renderHomeProducts();
+
+  renderNewArrivals();
+
+  renderCart();
+}
+
+init();
