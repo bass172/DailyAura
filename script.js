@@ -495,18 +495,34 @@ function renderCategories() {
 
 /* ---------- HOMEPAGE BESTSELLERS ---------- */
 
-function renderHomeProducts() {
+function getBestsellerGroups() {
   const active = products.filter(p => p.active);
-
   const selected = active.some(p => p.featured)
     ? active.filter(p => p.featured)
     : active;
+  return groupProducts(selected);
+}
 
-  const featured = groupProducts(selected).slice(0, 8);
+function renderHomeProducts() {
+  const featured = getBestsellerGroups().slice(0, 8);
+  const viewAllCard = `
+    <button class="bestseller-view-all-card" type="button" data-view-all-bestsellers>
+      <span class="bestseller-view-all-icon">→</span>
+      <strong>View all</strong>
+      <small>See all bestsellers</small>
+    </button>
+  `;
 
   $("homeProductGrid").innerHTML =
-    featured.map(productCard).join("") ||
-    emptyMessageHTML();
+    featured.map(productCard).join("") + viewAllCard;
+}
+
+function renderAllBestsellers() {
+  const all = getBestsellerGroups();
+  const grid = $("bestsellersAllGrid");
+  if (!grid) return;
+  grid.innerHTML = all.map(productCard).join("") || emptyMessageHTML();
+  $("bestsellersMeta").textContent = `${all.length} bestseller${all.length === 1 ? "" : "s"}`;
 }
 
 /* ---------- HOMEPAGE NEW ARRIVALS ---------- */
@@ -535,6 +551,11 @@ function showPage(page) {
   $("resultsPage").classList.toggle(
     "active-page",
     page === "results"
+  );
+
+  $("bestsellersPage").classList.toggle(
+    "active-page",
+    page === "bestsellers"
   );
 
   window.scrollTo({
@@ -830,6 +851,7 @@ function addToCart(id, variantOverride, quantity = 1) {
 
   renderHomeProducts();
   renderNewArrivals();
+  renderAllBestsellers();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
@@ -1318,20 +1340,6 @@ function bindEvents() {
     searchProducts($("searchInput").value);
   });
 
-  /* Category navigation */
-  $("categoryNav").addEventListener("click", e => {
-    const b = e.target.closest("[data-category]");
-
-    if (b) {
-      document.querySelectorAll(".nav-category")
-        .forEach(x => x.classList.remove("active"));
-
-      b.classList.add("active");
-
-      selectCategory(b.dataset.category);
-    }
-  });
-
   /* Homepage category tiles */
   $("categoryTiles").addEventListener("click", e => {
     const b = e.target.closest("[data-category]");
@@ -1342,11 +1350,22 @@ function bindEvents() {
   });
 
   /* Homepage buttons */
-  $("shopNowBtn").onclick =
-  $("promoShopBtn").onclick =
-  $("viewAllProducts").onclick =
   $("viewAllCategories").onclick =
     () => selectCategory("All");
+
+  $("viewAllProducts").onclick = () => {
+    renderAllBestsellers();
+    showPage("bestsellers");
+  };
+
+  $("homeProductGrid").addEventListener("click", e => {
+    if (e.target.closest("[data-view-all-bestsellers]")) {
+      renderAllBestsellers();
+      showPage("bestsellers");
+    }
+  });
+
+  $("backBestsellersHome").onclick = () => showPage("home");
 
   /* New Arrivals View All */
   const newArrivalsButton = $("viewNewArrivals");
@@ -1531,6 +1550,7 @@ function bindEvents() {
 
       renderHomeProducts();
       renderNewArrivals();
+      renderAllBestsellers();
 
       if ($("resultsPage").classList.contains("active-page")) {
         renderResults();
@@ -1603,6 +1623,7 @@ if (remove) {
   // Refresh product card quantities immediately
   renderHomeProducts();
   renderNewArrivals();
+  renderAllBestsellers();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
@@ -1630,6 +1651,8 @@ async function init() {
   renderHomeProducts();
 
   renderNewArrivals();
+
+  renderAllBestsellers();
 
   renderCart();
 }

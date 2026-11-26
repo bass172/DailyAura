@@ -26,18 +26,7 @@
       <button class="icon-button cart-header" id="openCartBtn" aria-label="Open shopping cart">🛒 <span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
-  <nav class="category-nav" id="categoryNav" aria-label="Product categories">
-    <button data-category="All" class="nav-category active">☰ All Categories</button>
-    <button data-category="Makeup" class="nav-category">Makeup</button>
-    <button data-category="Skincare" class="nav-category">Skincare</button>
-    <button data-category="Haircare" class="nav-category">Haircare</button>
-    <button data-category="Personal Care" class="nav-category">Personal Care</button>
-    <button data-category="Bath & Body" class="nav-category">Bath & Body</button>
-    <button data-category="Fragrance" class="nav-category">Fragrance</button>
-    <button data-category="Men's Grooming" class="nav-category">Men's Grooming</button>
-    <button data-category="FMCG" class="nav-category">FMCG</button>
-    <button data-category="Offers" class="nav-category">Offers</button>
-  </nav>
+
 
   <main>
     <section id="homePage" class="page active-page">
@@ -46,7 +35,6 @@
           <p class="eyebrow">YOUR EVERYDAY BEAUTY DESTINATION</p>
           <h1>Everyday care.<br><em>Everyday glow.</em></h1>
           <p>Discover beauty, personal care and everyday essentials—all in one place.</p>
-          <button class="primary-button" id="shopNowBtn">Shop products <span>→</span></button>
         </div>
         <div class="hero-art" aria-label="Beauty and skincare products illustration">
           <div class="hero-circle"></div><div class="hero-leaf leaf-one">❧</div><div class="hero-leaf leaf-two">❧</div>
@@ -68,9 +56,8 @@
       </section>
       <section class="section product-section" id="homeProducts">
         <div class="section-heading"><div><p class="eyebrow">CUSTOMER FAVOURITES</p><h2>Bestsellers</h2></div><button class="text-button" id="viewAllProducts">View all →</button></div>
-        <div class="product-grid" id="homeProductGrid"></div>
+        <div class="bestseller-carousel" id="homeProductGrid"></div>
       </section>
-      <section class="promo-band"><div><p class="eyebrow">A LITTLE SOMETHING FOR EVERYDAY</p><h2>Make your daily routine<br>feel a little brighter.</h2></div><button class="primary-button" id="promoShopBtn">Explore the store →</button></section>
     </section>
 
     <section id="resultsPage" class="page">
@@ -89,9 +76,18 @@
         <div class="catalog-content"><div class="catalog-toolbar"><span id="resultCount">Products</span><label>Sort by <select id="sortSelect"><option value="popular">Popular</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="discount-desc">Highest discount</option><option value="name">Name A–Z</option></select></label></div><div id="resultsGrid" class="product-grid"></div><div id="emptyResults" class="empty-state hidden"><span>⌕</span><h3>No products found</h3><p>Try another search or remove some filters.</p><button class="primary-button" id="emptyResetBtn">Clear filters</button></div></div>
       </div>
     </section>
+
+    <section id="bestsellersPage" class="page">
+      <div class="results-header">
+        <div><button class="back-button" id="backBestsellersHome">← Home</button><p class="eyebrow">CUSTOMER FAVOURITES</p><h1>All Bestsellers</h1><p class="muted" id="bestsellersMeta"></p></div>
+      </div>
+      <section class="section bestsellers-all-section">
+        <div class="product-grid" id="bestsellersAllGrid"></div>
+      </section>
+    </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-brand"><strong>DailyAura</strong><p>Beauty, care and everyday essentials.</p></div><div><strong>Shop</strong><p>Cosmetics · Personal Care · FMCG</p></div><div><strong>Need help?</strong><p>Order and enquiries via WhatsApp</p></div><small>© <span id="year"></span> DailyAura. All rights reserved.</small></footer>
+  <footer class="site-footer"><div class="footer-brand"><strong>DailyAura</strong><p>Beauty, care and everyday essentials.</p></div><small>© <span id="year"></span> DailyAura. All rights reserved.</small></footer>
 
   <div class="overlay hidden" id="overlay"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true"><div class="drawer-header"><h2>Your cart <span id="drawerCartCount"></span></h2><button class="close-button" id="closeCartBtn" aria-label="Close cart">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-bottom"><div class="cart-price-details"><h3>Price Details</h3><div class="cart-total-row"><span>Total MRP</span><strong id="cartTotalMrp">₹0</strong></div><div class="cart-total-row cart-savings-row"><span>Saving on MRP</span><strong id="cartSavings">₹0</strong></div><div class="cart-total-row cart-subtotal-row"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div><div class="cart-total-row cart-discount-row"><span>Total Discount</span><strong id="cartDiscountPercent">0% OFF</strong></div><div class="cart-total-row cart-order-total"><span>Order Total</span><strong id="cartOrderTotal">₹0</strong></div></div><button class="primary-button full-width" id="checkoutBtn">Continue to WhatsApp checkout</button><button class="text-button full-width" id="continueShoppingBtn">Continue shopping</button></div></aside>
