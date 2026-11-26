@@ -841,3 +841,7 @@
 .brand-choice input{accent-color:var(--green);width:17px;height:17px}
 .brand-filter-actions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px;margin-top:10px}
 @media(max-width:650px){.catalog-toolbar{gap:8px;align-items:center}.browse-controls{gap:7px}.sort-control,.browse-filter-button{min-width:42px;justify-content:center;padding:9px 10px}.sort-control select{max-width:36px;width:36px;appearance:none;font-size:0}.sort-control select option{font-size:14px}.control-label{display:none}.browse-filter-button span:first-child,.sort-control .control-icon{font-size:18px}.category-subchips{padding-bottom:11px}.brand-filter-card{align-self:flex-end;border-radius:18px 18px 0 0;max-height:80vh;margin:0 -16px -16px;width:calc(100% + 32px)}.brand-filter-modal{align-items:flex-end;padding:16px 16px 0}}
+
+/* Category page: remove the large sidebar filter panel; keep the toolbar brand filter */
+.catalog-layout{grid-template-columns:1fr!important}
+.catalog-layout>.filter-panel{display:none!important}
