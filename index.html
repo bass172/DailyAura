@@ -18,10 +18,13 @@
       <span class="brand-mark" aria-hidden="true">✦</span>
       <span><strong>DailyAura</strong><small>Beauty · Cosmetics · FMCG</small></span>
     </a>
+    <div class="search-wrap">
     <form class="search-form" id="searchForm" role="search">
-      <input id="searchInput" type="search" placeholder="Search products, brands and more…" aria-label="Search products, brands and categories">
+      <input id="searchInput" type="search" placeholder="Search products, brands and more…" aria-label="Search products, brands and categories" autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions">
       <button type="submit" aria-label="Search">⌕</button>
     </form>
+    <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
+  </div>
     <div class="header-actions">
       <button class="icon-button cart-header" id="openCartBtn" aria-label="Open shopping cart">🛒 <span class="cart-count" id="cartCount">0</span></button>
     </div>
