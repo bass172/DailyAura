@@ -472,8 +472,7 @@ function getBestsellerGroups() {
   return groupProducts(selected);
 }
 
-function renderHomeProducts() {
-  const featured = getBestsellerGroups().slice(0, 8);
+function renderHomeProducts() {\n  if (!$("homeProductGrid")) return;\n  const featured = getBestsellerGroups().slice(0, 8);
   const viewAllCard = `
     <button class="bestseller-view-all-card" type="button" data-view-all-bestsellers>
       <span class="bestseller-view-all-icon">→</span>
@@ -1338,7 +1337,7 @@ function bindEvents() {
   });
 
   /* Homepage category tiles */
-  $("allCategoryTiles")?.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)selectCategory(b.dataset.category);});\n\n  $("categoryTiles").addEventListener("click", e => {
+\n\n  $("categoryTiles").addEventListener("click", e => {
     const b = e.target.closest("[data-category]");
 
     if (b) {
@@ -1347,8 +1346,6 @@ function bindEvents() {
   });
 
   /* Homepage hero and promotional calls-to-action */
-  $("heroShopNow").onclick = () => selectCategory("All");
-  $("heroExploreCategories").onclick = () => $("categoriesSection")?.scrollIntoView({behavior:"smooth",block:"start"});
   $("promoBrowse").onclick = () => selectCategory("All");
 
   /* Homepage buttons */
@@ -1662,15 +1659,7 @@ async function init() {
 
   bindEvents();
 
-  renderCategories();
-
-  await loadGoogleSheetProducts();
-
-  renderHomeProducts();
-
-  renderNewArrivals();
-
-  renderAllBestsellers();
+  await loadGoogleSheetProducts();\n  renderCategories();\n  renderClearanceSale();\n  renderNewArrivals();
 
   renderCart();
 }
