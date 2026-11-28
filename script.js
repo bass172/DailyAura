@@ -208,28 +208,47 @@ function parseCSV(text) {
 }
 
 async function loadGoogleSheetProducts() {
-  // Firebase is the primary source. Sheets remain a temporary fallback during integration testing.
+  let firebaseMessage = "Firebase was not initialized.";
   try {
     if (window.firebase && firebase.apps.length) {
       const snapshot = await firebase.firestore().collection("publicCatalog").doc("items").collection("products").get();
-      if (!snapshot.empty) {
-        const rows = [];
-        snapshot.docs.forEach(doc => {
-          const p = doc.data() || {};
-          if (p.status && p.status !== "Published") return;
-          const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{label:p.size||p.variant||"",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""}];
-          variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,active:true}));
-        });
-        if(rows.length){products=rows;console.info("Firebase catalogue loaded:",rows.length,"variant rows");return;}
+      const rows = [];
+      snapshot.docs.forEach(doc => {
+        const p = doc.data() || {};
+        if (p.status && p.status !== "Published") return;
+        const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{label:p.size||p.variant||"",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""}];
+        variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,active:true}));
+      });
+      if(rows.length){
+        products=rows;
+        window.DAILY_AURA_CATALOG_STATUS="Firebase connected · "+rows.length+" product/variant rows loaded.";
+        console.info(window.DAILY_AURA_CATALOG_STATUS);
+        return;
       }
-      console.warn("Firebase catalogue empty; temporarily using Sheets fallback.");
+      firebaseMessage="Firebase query succeeded but returned "+snapshot.size+" published document(s) and 0 usable product/variant rows.";
+    } else {
+      firebaseMessage="Firebase SDK or app initialization is missing.";
     }
-  } catch(error) { console.error("Firebase catalogue load failed; trying temporary Sheets fallback:",error); }
+  } catch(error) {
+    firebaseMessage="Firebase read failed: "+(error?.code||error?.message||String(error));
+    console.error(firebaseMessage,error);
+  }
   try {
-    const results=await Promise.allSettled(GOOGLE_SHEET_CSV_URLS.map(async url=>{const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Sheet request failed");return parseCSV(await res.text()).map(normalizeProduct).filter(p=>p.active);}));
+    const results=await Promise.allSettled(GOOGLE_SHEET_CSV_URLS.map(async url=>{const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Sheet request failed: "+res.status);return parseCSV(await res.text()).map(normalizeProduct).filter(p=>p.active);}));
     let all=[];results.forEach((r,i)=>{if(r.status==="fulfilled")all=all.concat(r.value);else console.warn("Failed Google Sheet:",i+1,r.reason);});
-    products=all.length?all:SAMPLE_PRODUCTS.map(normalizeProduct);
-  } catch(error){console.error("Product loading error:",error);products=SAMPLE_PRODUCTS.map(normalizeProduct);}
+    if(all.length){
+      products=all;
+      window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · Sheets fallback loaded "+all.length+" products.";
+    } else {
+      products=SAMPLE_PRODUCTS.map(normalizeProduct);
+      window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · Sheets fallback empty; sample catalogue shown.";
+    }
+  } catch(error){
+    console.error("Product loading error:",error);
+    products=SAMPLE_PRODUCTS.map(normalizeProduct);
+    window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · sample catalogue shown.";
+  }
+  console.warn(window.DAILY_AURA_CATALOG_STATUS);
 }
 /* ---------- PRODUCT IMAGES ---------- */
 
@@ -1592,6 +1611,7 @@ async function init() {
   bindEvents();
 
   await loadGoogleSheetProducts();
+  const catalogStatus=document.getElementById('catalogConnectionStatus');if(catalogStatus&&window.DAILY_AURA_CATALOG_STATUS){catalogStatus.textContent=window.DAILY_AURA_CATALOG_STATUS;catalogStatus.classList.add('visible');}
   renderCategories();
   renderClearanceSale();
   renderCart();
