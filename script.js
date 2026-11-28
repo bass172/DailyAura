@@ -760,13 +760,13 @@ function renderCart() {
   const savings = cartSavings();
   const discountPercent = cartDiscountPercent();
 
-  $("cartCount").textContent = count;
-  $("drawerCartCount").textContent = count ? `(${count})` : "";
-  $("cartSubtotal").textContent = money(subtotal);
-  $("cartTotalMrp").textContent = money(totalMrp);
-  $("cartSavings").textContent = money(savings);
-  $("cartDiscountPercent").textContent = `${discountPercent}% OFF`;
-  $("cartOrderTotal").textContent = money(subtotal);
+  const cartCountEl = $("cartCount");\n  if (cartCountEl) cartCountEl.textContent = count;
+  const drawerCartCountEl = $("drawerCartCount");\n  if (drawerCartCountEl) drawerCartCountEl.textContent = count ? `(${count})` : "";
+  const cartSubtotalEl = $("cartSubtotal");\n  if (cartSubtotalEl) cartSubtotalEl.textContent = money(subtotal);
+  const cartTotalMrpEl = $("cartTotalMrp");\n  if (cartTotalMrpEl) cartTotalMrpEl.textContent = money(totalMrp);
+  const cartSavingsEl = $("cartSavings");\n  if (cartSavingsEl) cartSavingsEl.textContent = money(savings);
+  const cartDiscountPercentEl = $("cartDiscountPercent");\n  if (cartDiscountPercentEl) cartDiscountPercentEl.textContent = `${discountPercent}% OFF`;
+  const cartOrderTotalEl = $("cartOrderTotal");\n  if (cartOrderTotalEl) cartOrderTotalEl.textContent = money(subtotal);
 
   if (!cart.length) {
     $("cartItems").innerHTML = `
