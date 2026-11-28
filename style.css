@@ -1005,3 +1005,14 @@
  .filter-option-row{font-size:11px;gap:6px}
  .catalog-toolbar{flex-wrap:wrap}
 }
+
+/* Filters moved into the toolbar modal: brand + discount only */
+.catalog-layout{grid-template-columns:1fr!important}
+.catalog-layout>.filter-panel{display:none!important}
+.filter-modal-section-title{display:block;font-size:12px;font-weight:800;color:var(--green-dark);margin:6px 0 9px}
+.discount-filter-choices{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 12px}
+.discount-choice{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;background:#fbfdfb}
+.discount-choice input{accent-color:var(--green);width:17px;height:17px}
+.discount-choice:has(input:checked){background:var(--mint);border-color:#9ecdb0}
+.brand-filter-choices{max-height:32vh;min-height:100px}
+@media(max-width:650px){.brand-filter-card{padding:18px 16px 20px}.discount-filter-choices{grid-template-columns:1fr 1fr}.discount-choice{padding:9px 8px;font-size:11px}}
