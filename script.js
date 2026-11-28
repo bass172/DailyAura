@@ -701,6 +701,24 @@ function loadCart() {
   }
 }
 
+function syncCartWithCatalog() {
+  const before = cart.length;
+  cart = cart.flatMap(item => {
+    const product = products.find(p => String(p.id) === String(item.id));
+    if (!product) return [];
+    item.name = product.name;
+    item.brand = product.brand;
+    item.variant = product.variant || item.variant || "";
+    item.image = product.image || item.image || "";
+    item.price = product.price;
+    item.mrp = product.mrp;
+    item.outOfStock = !!product.outOfStock;
+    item.qty = Math.max(1, Number(item.qty) || 1);
+    return [item];
+  });
+  if (before !== cart.length || cart.some(item => item.outOfStock)) saveCart();
+}
+
 function cartTotal() {
   return cart.reduce(
     (sum, item) => sum + item.price * item.qty,
@@ -770,8 +788,9 @@ function renderCart() {
           <div class="quantity-controls">
             <button data-cart-dec="${safeText(item.key)}" aria-label="Decrease quantity">−</button>
             <span>${item.qty}</span>
-            <button data-cart-inc="${safeText(item.key)}" aria-label="Increase quantity">+</button>
+            <button data-cart-inc="${safeText(item.key)}" aria-label="Increase quantity" ${item.outOfStock ? 'disabled aria-disabled="true"' : ""}>+</button>
           </div>
+          ${item.outOfStock ? '<small class="cart-stock-warning">Currently out of stock</small>' : ""}
           <button class="remove-item" data-cart-remove="${safeText(item.key)}" aria-label="Remove ${safeText(item.name)} from cart" title="Remove item from cart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
         </div>
       </div>`;
@@ -1438,6 +1457,7 @@ async function init() {
     bindEvents();
     if(catalogStatus){catalogStatus.textContent='Storefront scripts initialized · connecting to catalogue…';catalogStatus.classList.add('visible');}
     await loadGoogleSheetProducts();
+    syncCartWithCatalog();
     if(catalogStatus){catalogStatus.textContent=window.DAILY_AURA_CATALOG_STATUS||'Catalogue loaded, but no diagnostic status was returned.';catalogStatus.classList.add('visible');}
     renderCategories();
     renderClearanceSale();
