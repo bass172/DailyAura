@@ -928,3 +928,29 @@
 .clearance-empty{padding:22px;border:1px dashed var(--border);border-radius:16px;background:var(--mint2)}
 .all-category-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 @media(max-width:650px){.clearance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.all-category-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}}
+
+/* ---------- PREMIUM PRODUCT CARD POLISH ---------- */
+.premium-product-card{border:1px solid #e5eee8;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px rgba(17,70,43,.035);display:flex;flex-direction:column}
+.premium-product-card:hover{border-color:#c7e3d2;box-shadow:0 14px 32px rgba(9,83,49,.1);transform:translateY(-4px)}
+.premium-product-image-wrap{height:230px;background:linear-gradient(145deg,#f8fcf9,#edf7f0);padding:18px;overflow:hidden}
+.premium-product-image-wrap .product-image{transition:transform .3s ease}
+.premium-product-card:hover .product-image{transform:scale(1.04)}
+.premium-discount-badge{left:auto;right:12px;top:12px;background:#d94c66;border-radius:999px;padding:6px 10px;font-size:10px;letter-spacing:.2px;box-shadow:0 3px 10px #d94c6630}
+.premium-product-info{padding:14px 15px 15px;display:flex;flex-direction:column;flex:1}
+.premium-product-brand{font-size:10px;font-weight:700;letter-spacing:1px;color:#779184;margin-bottom:4px}
+.premium-product-name{font-size:14px;line-height:1.4;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 8px}
+.premium-product-variant{font-size:11px;color:#6e7d73;min-height:18px;margin:0 0 8px}
+.premium-variant-label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#829187;margin:2px 0 9px}
+.premium-variant-label select{width:100%;border:1px solid #e3eee7;background:#f8fcf9;border-radius:8px;padding:8px 9px;font-size:11px;color:#31483a}
+.premium-price-line{min-height:27px;gap:7px;margin-top:auto}
+.premium-price-line .price{font-size:19px}
+.premium-price-line .mrp{font-size:11px}
+.premium-price-line .discount{font-size:9px}
+.premium-card-actions{align-items:stretch;margin-top:12px;gap:7px}
+.premium-add-button{min-height:38px;border-radius:10px;font-size:12px;letter-spacing:.1px}
+.premium-details-button{min-width:58px;min-height:38px;border-radius:10px;font-size:11px}
+.card-quantity-control{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#eff8f2;border:1px solid #d9ecdf;border-radius:10px;padding:4px 7px;flex:1}
+.card-qty-btn{border:0;background:white;color:#087b50;border-radius:7px;width:29px;height:29px;font-weight:800;font-size:17px;box-shadow:0 1px 3px #087b5015}
+.card-qty-value{font-weight:800;font-size:13px;color:#07563a;min-width:20px;text-align:center}
+@media(max-width:900px){.premium-product-image-wrap{height:205px}.product-grid{gap:13px}}
+@media(max-width:600px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.premium-product-card{border-radius:14px}.premium-product-image-wrap{height:165px;padding:12px}.premium-product-info{padding:11px}.premium-product-name{font-size:12px;min-height:34px}.premium-product-brand{font-size:9px}.premium-price-line .price{font-size:16px}.premium-discount-badge{font-size:9px;padding:5px 7px}.premium-add-button,.premium-details-button{font-size:10px;padding:8px 5px;min-height:35px}.premium-details-button{min-width:48px}.premium-variant-label select{font-size:10px;padding:7px 6px}.card-quantity-control{gap:5px;padding:3px}.card-qty-btn{width:25px;height:25px}}
