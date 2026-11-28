@@ -147,7 +147,8 @@ function normalizeProduct(raw, index) {
 
     featured: yes(get("Featured")) || yes(get("Bestseller")),
 
-    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),\n    clearingOut: yes(get("ClearingOut", "Clearing Out", "ClearanceSale")),
+    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),
+    clearingOut: yes(get("ClearingOut", "Clearing Out", "ClearanceSale")),
 
     active: true
   };
@@ -472,7 +473,9 @@ function getBestsellerGroups() {
   return groupProducts(selected);
 }
 
-function renderHomeProducts() {\n  if (!$("homeProductGrid")) return;\n  const featured = getBestsellerGroups().slice(0, 8);
+function renderHomeProducts() {
+  if (!$("homeProductGrid")) return;
+  const featured = getBestsellerGroups().slice(0, 8);
   const viewAllCard = `
     <button class="bestseller-view-all-card" type="button" data-view-all-bestsellers>
       <span class="bestseller-view-all-icon">→</span>
@@ -1349,7 +1352,8 @@ function bindEvents() {
   $("promoBrowse").onclick = () => selectCategory("All");
 
   /* Homepage buttons */
-  $("viewAllCategories").onclick = () => { renderCategories(); showPage("categories"); };\n  $("backCategoriesHome").onclick = () => showPage("home");
+  $("viewAllCategories").onclick = () => { renderCategories(); showPage("categories"); };
+  $("backCategoriesHome").onclick = () => showPage("home");
 
   $("homeProductGrid").addEventListener("click", e => {
     if (e.target.closest("[data-view-all-bestsellers]")) {
@@ -1659,7 +1663,10 @@ async function init() {
 
   bindEvents();
 
-  await loadGoogleSheetProducts();\n  renderCategories();\n  renderClearanceSale();\n  renderNewArrivals();
+  await loadGoogleSheetProducts();
+  renderCategories();
+  renderClearanceSale();
+  renderNewArrivals();
 
   renderCart();
 }
