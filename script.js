@@ -470,6 +470,30 @@ function showPage(page){$("homePage").classList.toggle("active-page",page==="hom
 
 /* ---------- SEARCH ---------- */
 
+function hideSearchSuggestions(){const box=$("searchSuggestions");if(box)box.classList.add("hidden");}
+
+function renderSearchSuggestions(rawQuery){
+  const box=$("searchSuggestions");
+  if(!box)return;
+  const q=normalizeSearchText(rawQuery);
+  if(!q){box.classList.add("hidden");box.innerHTML="";return;}
+  const active=products.filter(p=>p.active);
+  const matches=active.filter(p=>searchTermsMatch(q,normalizeSearchText([p.id,p.name,p.brand,p.category,p.subcategory,p.variant,p.productType,p.tags].join(" "))));
+  const seen=new Set();
+  const productRows=matches.slice(0,5).filter(p=>{const key=productGroupKey(p);if(seen.has(key))return false;seen.add(key);return true;});
+  const brands=[...new Set(active.map(p=>p.brand).filter(Boolean))].filter(b=>searchTermsMatch(q,normalizeSearchText(b))).slice(0,3);
+  const cats=[...new Set(active.map(p=>p.category).filter(Boolean))].filter(c=>searchTermsMatch(q,normalizeSearchText(c))).slice(0,3);
+  let rows="";
+  productRows.forEach(p=>rows+='<button type="button" class="search-suggestion" role="option" data-suggest-type="product" data-suggest-value="'+safeText(p.name)+'"><span class="suggestion-icon">⌕</span><span class="suggestion-main"><strong>'+safeText(p.name)+'</strong><small>'+safeText([p.brand,p.variant,p.category].filter(Boolean).join(" · "))+'</small></span><span class="suggestion-kind">Product</span></button>');
+  brands.forEach(b=>rows+='<button type="button" class="search-suggestion" role="option" data-suggest-type="brand" data-suggest-value="'+safeText(b)+'"><span class="suggestion-icon">🏷</span><span class="suggestion-main"><strong>'+safeText(b)+'</strong></span><span class="suggestion-kind">Brand</span></button>');
+  cats.forEach(c=>rows+='<button type="button" class="search-suggestion" role="option" data-suggest-type="category" data-suggest-value="'+safeText(c)+'"><span class="suggestion-icon">▦</span><span class="suggestion-main"><strong>'+safeText(c)+'</strong></span><span class="suggestion-kind">Category</span></button>');
+  if(!rows)rows='<div class="suggestion-empty">No suggestions yet. Press Enter to search.</div>';
+  box.innerHTML=rows;box.classList.remove("hidden");
+  box.querySelectorAll(".search-suggestion").forEach(btn=>btn.addEventListener("click",()=>{
+    const value=btn.dataset.suggestValue;hideSearchSuggestions();searchProducts(value);$("searchInput").value=value;
+  }));
+}
+
 function searchProducts(query) {
   currentQuery = query.trim();
   selectedSubcategory = "All";
@@ -1279,11 +1303,21 @@ document.querySelectorAll(".nav-category").forEach(button => {
 function bindEvents() {
 
   /* Search */
-  $("searchForm").addEventListener("submit", e => {
-    e.preventDefault();
-
-    searchProducts($("searchInput").value);
+  const searchInput=$("searchInput");
+  const suggestions=$("searchSuggestions");
+  searchInput.addEventListener("input",()=>renderSearchSuggestions(searchInput.value));
+  searchInput.addEventListener("focus",()=>renderSearchSuggestions(searchInput.value));
+  searchInput.addEventListener("keydown",e=>{
+    if(e.key==="Escape")hideSearchSuggestions();
+    if(e.key==="ArrowDown"){
+      const first=suggestions.querySelector(".search-suggestion");
+      if(first){e.preventDefault();first.focus();}
+    }
   });
+  $("searchForm").addEventListener("submit",e=>{
+    e.preventDefault();hideSearchSuggestions();searchProducts(searchInput.value);
+  });
+  document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))hideSearchSuggestions();});
 
   /* Homepage category tiles */
 
