@@ -1207,6 +1207,16 @@ function bindEvents() {
 
   /* New Arrivals section removed */
 
+  /* Mobile navigation */
+  document.querySelectorAll("[data-mobile-nav]").forEach(btn=>btn.addEventListener("click",()=>{
+    const action=btn.dataset.mobileNav;
+    document.querySelectorAll(".mobile-nav-item").forEach(n=>n.classList.toggle("active",n===btn));
+    if(action==="home") showPage("home");
+    if(action==="categories"){renderCategories();showPage("categories");}
+    if(action==="search"){showPage("results");$("searchInput").focus();window.scrollTo({top:0,behavior:"smooth"});}
+    if(action==="cart") openCart();
+  }));
+
   /* Navigation and cart */
   $("backHomeBtn").onclick = () => showPage("home");
 
