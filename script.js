@@ -1606,12 +1606,11 @@ if (remove) {
 /* ---------- INITIALIZATION ---------- */
 
 async function init() {
-  loadCart();
-
-  bindEvents();
-
   const catalogStatus=document.getElementById('catalogConnectionStatus');
   try {
+    loadCart();
+    bindEvents();
+    if(catalogStatus){catalogStatus.textContent='Storefront scripts initialized · connecting to catalogue…';catalogStatus.classList.add('visible');}
     await loadGoogleSheetProducts();
     if(catalogStatus){catalogStatus.textContent=window.DAILY_AURA_CATALOG_STATUS||'Catalogue loaded, but no diagnostic status was returned.';catalogStatus.classList.add('visible');}
     renderCategories();
