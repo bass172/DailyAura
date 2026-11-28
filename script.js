@@ -1,5 +1,11 @@
 /* ---------- DAILY AURA STOREFRONT ---------- */
 
+// Firebase client config (public catalogue read-only)
+const DAILY_AURA_FIREBASE_CONFIG = { apiKey:"AIzaSyCazQt-6AHNcaPqO_0_CABsBy3nM4hFTQc",authDomain:"daulyaura.firebaseapp.com",projectId:"daulyaura",storageBucket:"daulyaura.firebasestorage.app",messagingSenderId:"221836237448",appId:"1:221836237448:web:f2b088c70297458d439d3d" };
+if(window.firebase&&!firebase.apps.length) firebase.initializeApp(DAILY_AURA_FIREBASE_CONFIG);
+
+
+
 const GOOGLE_SHEET_CSV_URLS = [
   // Skincare
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=112838807&single=true&output=csv",
@@ -201,59 +207,29 @@ function parseCSV(text) {
 }
 
 async function loadGoogleSheetProducts() {
+  // Firebase is the primary source. Sheets remain a temporary fallback during integration testing.
   try {
-    const results = await Promise.allSettled(
-      GOOGLE_SHEET_CSV_URLS.map(async (url) => {
-        const res = await fetch(url, { cache: "no-store" });
-
-        if (!res.ok) {
-          throw new Error("Sheet request failed");
-        }
-
-        const csv = await res.text();
-
-        return parseCSV(csv)
-          .map(normalizeProduct)
-          .filter(p => p.active);
-      })
-    );
-
-    let allProducts = [];
-
-    results.forEach((result, index) => {
-      if (result.status === "fulfilled") {
-        allProducts = allProducts.concat(result.value);
-      } else {
-        console.warn(
-          "Failed to load Google Sheet:",
-          index + 1,
-          result.reason
-        );
+    if (window.firebase && firebase.apps.length) {
+      const snapshot = await firebase.firestore().collection("publicCatalog").doc("items").collection("products").get();
+      if (!snapshot.empty) {
+        const rows = [];
+        snapshot.docs.forEach(doc => {
+          const p = doc.data() || {};
+          if (p.status && p.status !== "Published") return;
+          const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{label:p.size||p.variant||"",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""}];
+          variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,active:true}));
+        });
+        if(rows.length){products=rows;console.info("Firebase catalogue loaded:",rows.length,"variant rows");return;}
       }
-    });
-
-    if (allProducts.length > 0) {
-      products = allProducts;
-    } else {
-      products = SAMPLE_PRODUCTS.map(normalizeProduct);
+      console.warn("Firebase catalogue empty; temporarily using Sheets fallback.");
     }
-
-    const failedSheets = results.filter(
-      result => result.status === "rejected"
-    ).length;
-
-    if (failedSheets > 0) {
-      console.warn(
-        failedSheets + " Google Sheet(s) failed to load."
-      );
-    }
-
-  } catch (error) {
-    console.error("Product loading error:", error);
-    products = SAMPLE_PRODUCTS.map(normalizeProduct);
-  }
+  } catch(error) { console.error("Firebase catalogue load failed; trying temporary Sheets fallback:",error); }
+  try {
+    const results=await Promise.allSettled(GOOGLE_SHEET_CSV_URLS.map(async url=>{const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Sheet request failed");return parseCSV(await res.text()).map(normalizeProduct).filter(p=>p.active);}));
+    let all=[];results.forEach((r,i)=>{if(r.status==="fulfilled")all=all.concat(r.value);else console.warn("Failed Google Sheet:",i+1,r.reason);});
+    products=all.length?all:SAMPLE_PRODUCTS.map(normalizeProduct);
+  } catch(error){console.error("Product loading error:",error);products=SAMPLE_PRODUCTS.map(normalizeProduct);}
 }
-
 /* ---------- PRODUCT IMAGES ---------- */
 
 function productImage(p) {
