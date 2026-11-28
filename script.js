@@ -6,37 +6,9 @@ if(window.firebase&&!firebase.apps.length) firebase.initializeApp(DAILY_AURA_FIR
 
 
 
-const GOOGLE_SHEET_CSV_URLS = [
-  // Skincare
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=112838807&single=true&output=csv",
-
-  // Fragrance
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=1370378453&single=true&output=csv",
-
-  // Makeup
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=0&single=true&output=csv",
-
-  // Haircare
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=1455715592&single=true&output=csv",
-
-  // Personal Care
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJ3ViSbOPgAGdMbnkABr4Fx0wqIMUlgqY-3a0J07lRFT-luOj8UobAxIps3U9op8rpVdKGACKWqd_3/pub?gid=799270796&single=true&output=csv"
-];
-
 const WHATSAPP_NUMBER = "918094595136";
 
 /* ---------- SAMPLE PRODUCTS ---------- */
-
-const SAMPLE_PRODUCTS = [
-  {id:"sample-1",name:"Pond's Super Light Gel Moisturizer",brand:"Pond's",category:"Skincare",subcategory:"Moisturizer",variant:"100 g",mrp:299,price:239,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-2",name:"Nivea Soft Cream",brand:"Nivea",category:"Skincare",subcategory:"Cream",variant:"200 ml",mrp:399,price:339,image:"https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-3",name:"L'Oreal Hyaluron Moisture Serum",brand:"L'Oreal",category:"Skincare",subcategory:"Serum",variant:"30 ml",mrp:799,price:599,image:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-4",name:"Himalaya Purifying Neem Face Wash",brand:"Himalaya",category:"Skincare",subcategory:"Face Wash",variant:"150 ml",mrp:160,price:130,image:"https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-5",name:"Colgate Strong Teeth Toothpaste",brand:"Colgate",category:"FMCG",subcategory:"Oral Care",variant:"200 g",mrp:150,price:129,image:"https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-6",name:"Lakme Matte Lipstick",brand:"Lakme",category:"Makeup",subcategory:"Lipstick",variant:"3.6 g",mrp:499,price:399,image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-7",name:"Dove Nourishing Shampoo",brand:"Dove",category:"Haircare",subcategory:"Shampoo",variant:"340 ml",mrp:399,price:319,image:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80",featured:true,active:true},
-  {id:"sample-8",name:"Nivea Fresh Deodorant",brand:"Nivea",category:"Men's Grooming",subcategory:"Deodorant",variant:"150 ml",mrp:249,price:199,image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80",featured:true,active:true}
-];
 
 /* ---------- CATEGORIES ---------- */
 
@@ -208,56 +180,55 @@ function parseCSV(text) {
   );
 }
 
+let catalogCategories = [];
+
 async function loadGoogleSheetProducts() {
-  let firebaseMessage = "Firebase was not initialized.";
   try {
-    if (window.firebase && firebase.apps.length) {
-      const snapshot = await Promise.race([firebase.firestore().collection("publicCatalog").doc("items").collection("products").get(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firebase catalogue request timed out after 12 seconds")),12000))]);
-      const rows = [];
-      snapshot.docs.forEach(doc => {
-        const p = doc.data() || {};
-        if (p.status && p.status !== "Published") return;
-        // Keep the product's main/base price as an option, then append any additional variants.
-        const baseVariant = {label:p.size||p.variant||"Regular",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""};
-        const extraVariants = Array.isArray(p.variants) ? p.variants : [];
-        const variants = [baseVariant, ...extraVariants].filter((v,i,all) => {
-          const label=String(v.label||v.size||"").trim().toLowerCase();
-          const mrp=Number(v.mrp??p.mrp??0);
-          const sale=Number(v.sale??v.price??p.sale??0);
-          return all.findIndex(x=>String(x.label||x.size||"").trim().toLowerCase()===label&&Number(x.mrp??p.mrp??0)===mrp&&Number(x.sale??x.price??p.sale??0)===sale)===i;
-        });
-        variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,outOfStock:!!p.outOfStock,active:true}));
+    if (!window.firebase || !firebase.apps.length) {
+      throw new Error("Firebase SDK or app initialization is missing.");
+    }
+    const db = firebase.firestore();
+    const productsPromise = db.collection("publicCatalog").doc("items").collection("products").get();
+    const categoriesPromise = db.collection("publicCatalog").doc("items").collection("config").doc("categories").get();
+    const [snapshot, categorySnapshot] = await Promise.all([
+      Promise.race([productsPromise, new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase catalogue request timed out after 12 seconds")), 12000))]),
+      categoriesPromise
+    ]);
+    catalogCategories = categorySnapshot.exists && Array.isArray(categorySnapshot.data()?.items)
+      ? categorySnapshot.data().items
+      : [];
+    const rows = [];
+    snapshot.docs.forEach(doc => {
+      const p = doc.data() || {};
+      if (p.status && p.status !== "Published") return;
+      const baseVariant = {label:p.size||p.variant||"Regular",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""};
+      const extraVariants = Array.isArray(p.variants) ? p.variants : [];
+      const variants = [baseVariant, ...extraVariants].filter((v,i,all) => {
+        const label=String(v.label||v.size||"").trim().toLowerCase();
+        const mrp=Number(v.mrp??p.mrp??0);
+        const sale=Number(v.sale??v.price??p.sale??0);
+        return all.findIndex(x=>String(x.label||x.size||"").trim().toLowerCase()===label&&Number(x.mrp??p.mrp??0)===mrp&&Number(x.sale??x.price??p.sale??0)===sale)===i;
       });
-      if(rows.length){
-        products=rows;
-        window.DAILY_AURA_CATALOG_STATUS="Firebase connected · "+rows.length+" product/variant rows loaded.";
-        console.info(window.DAILY_AURA_CATALOG_STATUS);
-        return;
-      }
-      firebaseMessage="Firebase query succeeded but returned "+snapshot.size+" published document(s) and 0 usable product/variant rows.";
-    } else {
-      firebaseMessage="Firebase SDK or app initialization is missing.";
-    }
+      variants.forEach((v,i) => rows.push({
+        id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),
+        name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",
+        subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",
+        mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),
+        image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,
+        clearingOut:!!p.clearingOut,outOfStock:!!p.outOfStock,active:true
+      }));
+    });
+    products = rows;
+    window.DAILY_AURA_CATALOG_STATUS = rows.length
+      ? "Firebase connected · "+rows.length+" product/variant rows loaded."
+      : "Firebase connected · no published products found.";
+    console.info(window.DAILY_AURA_CATALOG_STATUS);
   } catch(error) {
-    firebaseMessage="Firebase read failed: "+(error?.code||error?.message||String(error));
-    console.error(firebaseMessage,error);
+    products = [];
+    catalogCategories = [];
+    window.DAILY_AURA_CATALOG_STATUS = "Catalogue connection failed · "+(error?.message||String(error))+" · no fallback or sample products are shown.";
+    console.error(window.DAILY_AURA_CATALOG_STATUS,error);
   }
-  try {
-    const results=await Promise.allSettled(GOOGLE_SHEET_CSV_URLS.map(async url=>{const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Sheet request failed: "+res.status);return parseCSV(await res.text()).map(normalizeProduct).filter(p=>p.active);}));
-    let all=[];results.forEach((r,i)=>{if(r.status==="fulfilled")all=all.concat(r.value);else console.warn("Failed Google Sheet:",i+1,r.reason);});
-    if(all.length){
-      products=all;
-      window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · Sheets fallback loaded "+all.length+" products.";
-    } else {
-      products=SAMPLE_PRODUCTS.map(normalizeProduct);
-      window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · Sheets fallback empty; sample catalogue shown.";
-    }
-  } catch(error){
-    console.error("Product loading error:",error);
-    products=SAMPLE_PRODUCTS.map(normalizeProduct);
-    window.DAILY_AURA_CATALOG_STATUS="Firebase issue · "+firebaseMessage+" · sample catalogue shown.";
-  }
-  console.warn(window.DAILY_AURA_CATALOG_STATUS);
 }
 /* ---------- PRODUCT IMAGES ---------- */
 
@@ -423,7 +394,7 @@ function productCard(g) {
 /* ---------- HOMEPAGE CATEGORIES ---------- */
 
 function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
-function renderCategories(){const cats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
+function renderCategories(){const productCats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))];const masterNames=catalogCategories.map(c=>String(c?.name||'').trim()).filter(Boolean);const cats=[...masterNames.filter(n=>productCats.some(p=>p.toLowerCase()===n.toLowerCase())),...productCats.filter(p=>!masterNames.some(n=>n.toLowerCase()===p.toLowerCase()))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
 /* ---------- HOMEPAGE BESTSELLERS ---------- */
 
 function getBestsellerGroups() {
