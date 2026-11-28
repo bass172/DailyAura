@@ -844,7 +844,8 @@
 
 /* Category page: remove the large sidebar filter panel; keep the toolbar brand filter */
 .catalog-layout{grid-template-columns:1fr!important}
-.catalog-layout>.filter-panel{display:none!important}
+/* Browsing filters visible on desktop and mobile */
+.catalog-layout>.filter-panel{display:block!important}
 
 
 /* ===== DailyAura Premium Homepage Refresh ===== */
@@ -988,3 +989,19 @@
 .suggestion-kind{font-size:10px;color:var(--muted);background:#f4f8f5;padding:4px 7px;border-radius:7px}
 .suggestion-empty{padding:15px;color:var(--muted);font-size:13px}
 @media(max-width:650px){.search-wrap{order:3;flex-basis:100%;max-width:none}.search-form{order:initial;flex-basis:auto}.search-suggestions{max-height:60vh}}
+
+.filter-option-row{display:flex;align-items:center;gap:9px;padding:5px 0}
+.filter-option-row span{flex:1;min-width:0}
+.filter-option-row small{color:var(--muted);font-size:10px;background:#f3f8f5;border-radius:8px;padding:2px 6px}
+.filter-panel{max-height:calc(100vh - 30px);overflow-y:auto}
+.filter-head{position:sticky;top:0;background:#fff;z-index:2;padding-bottom:10px}
+.filter-option-row input{width:15px;height:15px}
+@media(max-width:650px){
+ .catalog-layout{display:flex;flex-direction:column}
+ .filter-panel{position:static;max-height:none;margin-bottom:14px;padding:14px}
+ .filter-head h3{font-size:15px}
+ .filter-group{padding:10px 0}
+ .filter-options{grid-template-columns:1fr 1fr;gap:8px}
+ .filter-option-row{font-size:11px;gap:6px}
+ .catalog-toolbar{flex-wrap:wrap}
+}
