@@ -632,7 +632,8 @@ function addToCart(id, variantOverride, quantity = 1) {
     x => String(x.id) === String(id)
   );
 
-  if (!p) return;\n  if (p.outOfStock) { showToast("This product is currently out of stock"); return; }
+  if (!p) return;
+  if (p.outOfStock) { showToast("This product is currently out of stock"); return; }
 
   const variant = variantOverride || p.variant || "";
 
