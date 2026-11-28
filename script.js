@@ -271,8 +271,8 @@ function groupProducts(rows) {
   });
 
   return [...map.values()].map(g => {
-    g.rows.sort((a, b) => a.price - b.price);
-
+    // Preserve catalogue order: the base/Regular variant should not be replaced
+    // by the cheapest variant simply because its price is lower.
     g.base = g.rows[0];
     const selectedId = selectedVariants.get(g.groupKey);
     g.base = g.rows.find(v => String(v.id) === String(selectedId)) || g.base;
@@ -463,8 +463,20 @@ function searchTermsMatch(query, searchableText) {
   const terms = q.split(" ").filter(Boolean);
   return terms.every(term => {
     if (searchableText.split(" ").some(word => word.startsWith(term))) return true;
-    const group = SEARCH_SYNONYM_GROUPS.find(list => list.some(alias => normalizeSearchText(alias) === term || normalizeSearchText(alias).includes(term)));
-    return group ? group.some(alias => searchableText.includes(normalizeSearchText(alias))) : false;
+    // Avoid fuzzy substring matches on short tokens (e.g. "de" matching "deo").
+    // Synonyms only activate when the query token is an exact alias or a full word.
+    const group = SEARCH_SYNONYM_GROUPS.find(list =>
+      list.some(alias => {
+        const normalizedAlias = normalizeSearchText(alias);
+        return normalizedAlias === term ||
+          normalizedAlias.split(" ").includes(term);
+      })
+    );
+    return group ? group.some(alias => {
+      const normalizedAlias = normalizeSearchText(alias);
+      return searchableText.includes(normalizedAlias) ||
+        normalizedAlias.split(" ").some(word => searchableText.split(" ").includes(word));
+    }) : false;
   });
 }
 
