@@ -217,7 +217,15 @@ async function loadGoogleSheetProducts() {
       snapshot.docs.forEach(doc => {
         const p = doc.data() || {};
         if (p.status && p.status !== "Published") return;
-        const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{label:p.size||p.variant||"",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""}];
+        // Keep the product's main/base price as an option, then append any additional variants.
+        const baseVariant = {label:p.size||p.variant||"Regular",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""};
+        const extraVariants = Array.isArray(p.variants) ? p.variants : [];
+        const variants = [baseVariant, ...extraVariants].filter((v,i,all) => {
+          const label=String(v.label||v.size||"").trim().toLowerCase();
+          const mrp=Number(v.mrp??p.mrp??0);
+          const sale=Number(v.sale??v.price??p.sale??0);
+          return all.findIndex(x=>String(x.label||x.size||"").trim().toLowerCase()===label&&Number(x.mrp??p.mrp??0)===mrp&&Number(x.sale??x.price??p.sale??0)===sale)===i;
+        });
         variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,active:true}));
       });
       if(rows.length){
