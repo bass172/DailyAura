@@ -760,13 +760,20 @@ function renderCart() {
   const savings = cartSavings();
   const discountPercent = cartDiscountPercent();
 
-  const cartCountEl = $("cartCount");\n  if (cartCountEl) cartCountEl.textContent = count;
-  const drawerCartCountEl = $("drawerCartCount");\n  if (drawerCartCountEl) drawerCartCountEl.textContent = count ? `(${count})` : "";
-  const cartSubtotalEl = $("cartSubtotal");\n  if (cartSubtotalEl) cartSubtotalEl.textContent = money(subtotal);
-  const cartTotalMrpEl = $("cartTotalMrp");\n  if (cartTotalMrpEl) cartTotalMrpEl.textContent = money(totalMrp);
-  const cartSavingsEl = $("cartSavings");\n  if (cartSavingsEl) cartSavingsEl.textContent = money(savings);
-  const cartDiscountPercentEl = $("cartDiscountPercent");\n  if (cartDiscountPercentEl) cartDiscountPercentEl.textContent = `${discountPercent}% OFF`;
-  const cartOrderTotalEl = $("cartOrderTotal");\n  if (cartOrderTotalEl) cartOrderTotalEl.textContent = money(subtotal);
+  const cartCountEl = $("cartCount");
+  if (cartCountEl) cartCountEl.textContent = count;
+  const drawerCartCountEl = $("drawerCartCount");
+  if (drawerCartCountEl) drawerCartCountEl.textContent = count ? `(${count})` : "";
+  const cartSubtotalEl = $("cartSubtotal");
+  if (cartSubtotalEl) cartSubtotalEl.textContent = money(subtotal);
+  const cartTotalMrpEl = $("cartTotalMrp");
+  if (cartTotalMrpEl) cartTotalMrpEl.textContent = money(totalMrp);
+  const cartSavingsEl = $("cartSavings");
+  if (cartSavingsEl) cartSavingsEl.textContent = money(savings);
+  const cartDiscountPercentEl = $("cartDiscountPercent");
+  if (cartDiscountPercentEl) cartDiscountPercentEl.textContent = `${discountPercent}% OFF`;
+  const cartOrderTotalEl = $("cartOrderTotal");
+  if (cartOrderTotalEl) cartOrderTotalEl.textContent = money(subtotal);
 
   if (!cart.length) {
     $("cartItems").innerHTML = `
