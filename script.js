@@ -147,7 +147,7 @@ function normalizeProduct(raw, index) {
 
     featured: yes(get("Featured")) || yes(get("Bestseller")),
 
-    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),
+    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),\n    clearingOut: yes(get("ClearingOut", "Clearing Out", "ClearanceSale")),
 
     active: true
   };
@@ -217,7 +217,7 @@ async function loadGoogleSheetProducts() {
           const p = doc.data() || {};
           if (p.status && p.status !== "Published") return;
           const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{label:p.size||p.variant||"",mrp:p.mrp||0,sale:p.sale||p.price||0,image:p.image||""}];
-          variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,active:true}));
+          variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,active:true}));
         });
         if(rows.length){products=rows;console.info("Firebase catalogue loaded:",rows.length,"variant rows");return;}
       }
@@ -460,17 +460,8 @@ function productCard(g) {
 
 /* ---------- HOMEPAGE CATEGORIES ---------- */
 
-function renderCategories() {
-  const tiles = $("categoryTiles");
-
-  tiles.innerHTML = `<button class="category-tile all-products-tile" data-category="All"><span class="category-icon">🛍️</span><strong>All Products</strong></button>` + CATEGORY_META.map(c => `
-    <button class="category-tile" data-category="${safeText(c.name)}">
-      <span class="category-icon">${c.icon}</span>
-      <strong>${safeText(c.name)}</strong>
-    </button>
-  `).join("");
-}
-
+function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
+function renderCategories(){const cats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
 /* ---------- HOMEPAGE BESTSELLERS ---------- */
 
 function getBestsellerGroups() {
@@ -503,7 +494,7 @@ function renderAllBestsellers() {
   $("bestsellersMeta").textContent = `${all.length} bestseller${all.length === 1 ? "" : "s"}`;
 }
 
-/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
+function renderClearanceSale(){const rows=products.filter(p=>p.active&&p.clearingOut);const groups=groupProducts(rows).slice(0,8);const grid=$("clearanceGrid");if(grid)grid.innerHTML=groups.map(productCard).join("")||`<div class="muted clearance-empty">Clearance Sale products will appear here when marked <strong>Clearing Out</strong> in Product Manager.</div>`;}\n\n/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
 
 function renderNewArrivals() {
   const arrivals = products.filter(p => p.active && p.newArrival);
@@ -520,29 +511,7 @@ function renderNewArrivals() {
 
 /* ---------- PAGE NAVIGATION ---------- */
 
-function showPage(page) {
-  $("homePage").classList.toggle(
-    "active-page",
-    page === "home"
-  );
-
-  $("resultsPage").classList.toggle(
-    "active-page",
-    page === "results"
-  );
-
-  $("bestsellersPage").classList.toggle(
-    "active-page",
-    page === "bestsellers"
-  );
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-/* ---------- SEARCH ---------- */
+function showPage(page){$("homePage").classList.toggle("active-page",page==="home");$("resultsPage").classList.toggle("active-page",page==="results");$("bestsellersPage")?.classList.toggle("active-page",page==="bestsellers");$("categoriesPage")?.classList.toggle("active-page",page==="categories");window.scrollTo({top:0,behavior:"smooth"});}\n\n/* ---------- SEARCH ---------- */
 
 function searchProducts(query) {
   currentQuery = query.trim();
@@ -1369,7 +1338,7 @@ function bindEvents() {
   });
 
   /* Homepage category tiles */
-  $("categoryTiles").addEventListener("click", e => {
+  $("allCategoryTiles")?.addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)selectCategory(b.dataset.category);});\n\n  $("categoryTiles").addEventListener("click", e => {
     const b = e.target.closest("[data-category]");
 
     if (b) {
@@ -1383,13 +1352,7 @@ function bindEvents() {
   $("promoBrowse").onclick = () => selectCategory("All");
 
   /* Homepage buttons */
-  $("viewAllCategories").onclick =
-    () => selectCategory("All");
-
-  $("viewAllProducts").onclick = () => {
-    renderAllBestsellers();
-    showPage("bestsellers");
-  };
+  $("viewAllCategories").onclick = () => { renderCategories(); showPage("categories"); };\n  $("backCategoriesHome").onclick = () => showPage("home");
 
   $("homeProductGrid").addEventListener("click", e => {
     if (e.target.closest("[data-view-all-bestsellers]")) {
