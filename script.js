@@ -185,9 +185,13 @@ async function loadGoogleSheetProducts() {
     const db = firebase.firestore();
     const productsPromise = db.collection("publicCatalog").doc("items").collection("products").get();
     const categoriesPromise = db.collection("publicCatalog").doc("items").collection("config").doc("categories").get();
+    const withTimeout = (promise, label, timeoutMs = 12000) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(label + " request timed out after " + (timeoutMs / 1000) + " seconds")), timeoutMs))
+    ]);
     const [snapshot, categorySnapshot] = await Promise.all([
-      Promise.race([productsPromise, new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase catalogue request timed out after 12 seconds")), 12000))]),
-      categoriesPromise
+      withTimeout(productsPromise, "Products"),
+      withTimeout(categoriesPromise, "Categories")
     ]);
     catalogCategories = categorySnapshot.exists && Array.isArray(categorySnapshot.data()?.items)
       ? categorySnapshot.data().items
@@ -379,7 +383,7 @@ function productCard(g) {
 /* ---------- HOMEPAGE CATEGORIES ---------- */
 
 function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
-function renderCategories(){const productCats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))];const masterNames=catalogCategories.map(c=>String(c?.name||'').trim()).filter(Boolean);const cats=[...masterNames.filter(n=>productCats.some(p=>p.toLowerCase()===n.toLowerCase())),...productCats.filter(p=>!masterNames.some(n=>n.toLowerCase()===p.toLowerCase()))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
+function renderCategories(){const productCats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))];const masterNames=catalogCategories.map(c=>String(c?.name||'').trim()).filter(Boolean);const cats=[...masterNames,...productCats.filter(p=>!masterNames.some(n=>n.toLowerCase()===p.toLowerCase()))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("");}
 function renderClearanceSale(){const rows=products.filter(p=>p.active&&p.clearingOut);const groups=groupProducts(rows).slice(0,8);const grid=$("clearanceGrid");if(grid)grid.innerHTML=groups.map(productCard).join("")||`<div class="muted clearance-empty">Clearance Sale products will appear here when marked <strong>Clearing Out</strong> in Product Manager.</div>`;}
 
 /* ---------- PAGE NAVIGATION ---------- */
