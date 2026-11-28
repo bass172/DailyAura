@@ -1122,11 +1122,17 @@ function clearFilters() {
   activeDiscounts.clear();
   activeCategoryFilters.clear();
   activeSubcategoryFilters.clear();
+  stagedBrandFilters.clear();
+  stagedDiscountFilters.clear();
 
   document.querySelectorAll(
-    ".brand-filter, .category-filter, .subcategory-filter, .discount-filter"
+    ".brand-filter, .category-filter, .subcategory-filter, .discount-filter, #discountFilterChoices input"
   ).forEach(c => c.checked = false);
 
+  if ($("brandFilterBadge")) {
+    $("brandFilterBadge").textContent = "0";
+    $("brandFilterBadge").classList.add("hidden");
+  }
   renderResults();
 }
 
