@@ -846,9 +846,7 @@ function addToCart(id, variantOverride, quantity = 1) {
   saveCart();
   renderCart();
 
-  renderHomeProducts();
-  renderNewArrivals();
-  renderAllBestsellers();
+  renderClearanceSale();\n      renderNewArrivals();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
@@ -1355,14 +1353,6 @@ function bindEvents() {
   $("viewAllCategories").onclick = () => { renderCategories(); showPage("categories"); };
   $("backCategoriesHome").onclick = () => showPage("home");
 
-  $("homeProductGrid").addEventListener("click", e => {
-    if (e.target.closest("[data-view-all-bestsellers]")) {
-      renderAllBestsellers();
-      showPage("bestsellers");
-    }
-  });
-
-  $("backBestsellersHome").onclick = () => showPage("home");
 
   /* New Arrivals View All */
   const newArrivalsButton = $("viewNewArrivals");
@@ -1567,9 +1557,7 @@ function bindEvents() {
       saveCart();
       renderCart();
 
-      renderHomeProducts();
-      renderNewArrivals();
-      renderAllBestsellers();
+      renderClearanceSale();\n      renderNewArrivals();
 
       if ($("resultsPage").classList.contains("active-page")) {
         renderResults();
@@ -1640,9 +1628,7 @@ if (remove) {
   renderCart();
 
   // Refresh product card quantities immediately
-  renderHomeProducts();
-  renderNewArrivals();
-  renderAllBestsellers();
+  renderClearanceSale();\n      renderNewArrivals();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
