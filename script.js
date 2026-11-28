@@ -396,6 +396,7 @@ function productCard(g) {
           <span class="mrp" data-card-mrp>${p.mrp > p.price ? money(p.mrp) : ""}</span>
           <span class="discount" data-card-discount-text>${d ? `${d}% OFF` : ""}</span>
         </div>
+        ${p.mrp > p.price ? `<div class="card-savings" data-card-savings>✨ You save ${money(p.mrp-p.price)}</div>` : `<div class="card-savings hidden" data-card-savings></div>`}
         <div class="card-actions premium-card-actions">
           ${getCartQuantity(p.id) > 0 ? `
             <div class="card-quantity-control">
@@ -1378,6 +1379,12 @@ function bindEvents() {
 
     card.querySelector("[data-card-discount-text]").textContent =
       discount ? `${discount}% OFF` : "";
+
+    const savingsEl = card.querySelector("[data-card-savings]");
+    if (savingsEl) {
+      savingsEl.textContent = mrp > price ? "✨ You save " + money(mrp - price) : "";
+      savingsEl.classList.toggle("hidden", mrp <= price);
+    }
 
     /* Update discount badge */
     const badge = card.querySelector(".badge");
