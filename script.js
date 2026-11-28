@@ -1562,7 +1562,8 @@ function bindEvents() {
       saveCart();
       renderCart();
 
-      renderClearanceSale();\n      renderNewArrivals();
+      renderClearanceSale();
+      renderNewArrivals();
 
       if ($("resultsPage").classList.contains("active-page")) {
         renderResults();
