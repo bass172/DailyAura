@@ -226,7 +226,7 @@ async function loadGoogleSheetProducts() {
           const sale=Number(v.sale??v.price??p.sale??0);
           return all.findIndex(x=>String(x.label||x.size||"").trim().toLowerCase()===label&&Number(x.mrp??p.mrp??0)===mrp&&Number(x.sale??x.price??p.sale??0)===sale)===i;
         });
-        variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,active:true}));
+        variants.forEach((v,i) => rows.push({id:String(p.id||doc.id)+(variants.length>1?"-"+i:""),name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,clearingOut:!!p.clearingOut,outOfStock:!!p.outOfStock,active:true}));
       });
       if(rows.length){
         products=rows;
@@ -384,7 +384,7 @@ function productCard(g) {
   return `
     <article class="product-card premium-product-card">
       <div class="product-image-wrap premium-product-image-wrap">
-        ${d ? `<span class="badge premium-discount-badge">${d}% OFF</span>` : ""}
+        ${d ? `<span class="badge premium-discount-badge">${d}% OFF</span>` : ""}${p.outOfStock ? '<span class="badge out-of-stock-badge">OUT OF STOCK</span>' : ""}
         ${productImage(g)}
         <span class="product-placeholder ${g.image ? "hidden" : ""}">🧴</span>
       </div>
@@ -412,7 +412,7 @@ function productCard(g) {
               <span class="card-qty-value">${getCartQuantity(p.id)}</span>
               <button class="card-qty-btn" data-card-inc="${safeText(p.id)}" aria-label="Increase quantity">+</button>
             </div>
-          ` : `<button class="add-button premium-add-button" data-add="${safeText(p.id)}">＋ Add to cart</button>`}
+          ` : `<button class="add-button premium-add-button" data-add="${safeText(p.id)}" ${p.outOfStock?'disabled aria-disabled="true"':""}>${p.outOfStock?"Out of Stock":"＋ Add to cart"}</button>`}
           <button class="details-button premium-details-button" data-details="${safeText(p.id)}">View</button>
         </div>
       </div>
@@ -724,7 +724,7 @@ function addToCart(id, variantOverride, quantity = 1) {
     x => String(x.id) === String(id)
   );
 
-  if (!p) return;
+  if (!p) return;\n  if (p.outOfStock) { showToast("This product is currently out of stock"); return; }
 
   const variant = variantOverride || p.variant || "";
 
