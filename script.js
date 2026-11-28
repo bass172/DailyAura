@@ -393,7 +393,26 @@ function renderSearchSuggestions(rawQuery){
   if(!rows)rows='<div class="suggestion-empty">No suggestions yet. Press Enter to search.</div>';
   box.innerHTML=rows;box.classList.remove("hidden");
   box.querySelectorAll(".search-suggestion").forEach(btn=>btn.addEventListener("click",()=>{
-    const value=btn.dataset.suggestValue;hideSearchSuggestions();searchProducts(value);$("searchInput").value=value;
+    const value=btn.dataset.suggestValue;
+    const type=btn.dataset.suggestType;
+    hideSearchSuggestions();
+    $("searchInput").value=value;
+    if(type==="category"){
+      selectCategory(value);
+    }else if(type==="brand"){
+      currentQuery="";
+      selectedCategory="All";
+      selectedSubcategory="All";
+      activeBrandFilters=new Set([value]);
+      activeDiscounts.clear();
+      activeCategoryFilters.clear();
+      activeSubcategoryFilters.clear();
+      document.querySelectorAll(".nav-category").forEach(button=>button.classList.toggle("active",button.dataset.category==="All"));
+      renderResults();
+      showPage("results");
+    }else{
+      searchProducts(value);
+    }
   }));
 }
 
