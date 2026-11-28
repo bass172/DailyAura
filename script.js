@@ -676,8 +676,9 @@ function renderBrandFilterChoices(search="") {
 function updateBrandFilterBadge() {
   const badge = $("brandFilterBadge");
   if (!badge) return;
-  badge.textContent = activeBrandFilters.size;
-  badge.classList.toggle("hidden", activeBrandFilters.size === 0);
+  const total = activeBrandFilters.size + activeCategoryFilters.size + activeSubcategoryFilters.size + activeDiscounts.size;
+  badge.textContent = total;
+  badge.classList.toggle("hidden", total === 0);
 }
 
 function openBrandFilters() {
@@ -698,30 +699,24 @@ function renderFilterOptions() {
   ].sort();
 
   /* Brand filters */
-  $("brandFilters").innerHTML = brands.map(b => `
-    <label>
-      <input
-        type="checkbox"
-        class="brand-filter"
-        value="${safeText(b)}"
-        ${activeBrandFilters.has(b) ? "checked" : ""}
-      >
-      ${safeText(b)}
-    </label>
-  `).join("");
+  $("brandFilters").innerHTML = brands.map(b => {
+    const count = products.filter(p => p.active && p.brand === b).length;
+    return `
+    <label class="filter-option-row">
+      <input type="checkbox" class="brand-filter" value="${safeText(b)}" ${activeBrandFilters.has(b) ? "checked" : ""}>
+      <span>${safeText(b)}</span><small>${count}</small>
+    </label>`;
+  }).join("");
 
   /* Category filters */
-  $("categoryFilters").innerHTML = categories.map(c => `
-    <label>
-      <input
-        type="checkbox"
-        class="category-filter"
-        value="${safeText(c)}"
-        ${activeCategoryFilters.has(c) ? "checked" : ""}
-      >
-      ${safeText(c)}
-    </label>
-  `).join("");
+  $("categoryFilters").innerHTML = categories.map(c => {
+    const count = products.filter(p => p.active && p.category === c).length;
+    return `
+    <label class="filter-option-row">
+      <input type="checkbox" class="category-filter" value="${safeText(c)}" ${activeCategoryFilters.has(c) ? "checked" : ""}>
+      <span>${safeText(c)}</span><small>${count}</small>
+    </label>`;
+  }).join("");
 
   /* Subcategory filters */
   const subcategorySource = products.filter(p => {
@@ -751,17 +746,14 @@ function renderFilterOptions() {
   const subcategoryContainer = $("subcategoryFilters");
 
   if (subcategoryContainer) {
-    subcategoryContainer.innerHTML = subcategories.map(s => `
-      <label>
-        <input
-          type="checkbox"
-          class="subcategory-filter"
-          value="${safeText(s)}"
-          ${activeSubcategoryFilters.has(s) ? "checked" : ""}
-        >
-        ${safeText(s)}
-      </label>
-    `).join("");
+    subcategoryContainer.innerHTML = subcategories.map(s => {
+      const count = products.filter(p => p.active && p.subcategory === s).length;
+      return `
+      <label class="filter-option-row">
+        <input type="checkbox" class="subcategory-filter" value="${safeText(s)}" ${activeSubcategoryFilters.has(s) ? "checked" : ""}>
+        <span>${safeText(s)}</span><small>${count}</small>
+      </label>`;
+    }).join("");
   }
   }
 
