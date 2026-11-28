@@ -1031,3 +1031,7 @@
 .premium-details-button{background:#f4faf6!important;border:1px solid #d8eade!important;color:#17613f!important;font-weight:700}
 .premium-variant-label select{font-weight:600}
 @media(max-width:600px){.premium-product-image-wrap:after{inset:8px;border-radius:10px}.card-savings{font-size:9px;padding:4px 6px}.premium-card-actions{margin-top:8px}}
+
+/* Out-of-stock product card treatment */
+.out-of-stock-badge{background:#4b5563!important;color:#fff!important;left:auto!important;right:10px!important;top:10px!important}
+.premium-add-button:disabled{background:#aab7b0!important;color:#fff!important;opacity:1;cursor:not-allowed;box-shadow:none}
