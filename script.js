@@ -851,9 +851,7 @@ function addToCart(id, variantOverride, quantity = 1) {
   renderCart();
 
   renderClearanceSale();
-      renderNewArrivals();
-
-  if ($("resultsPage").classList.contains("active-page")) {
+      if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
   }
 
@@ -1365,12 +1363,7 @@ function bindEvents() {
   $("backCategoriesHome").onclick = () => showPage("home");
 
 
-  /* New Arrivals View All */
-  const newArrivalsButton = $("viewNewArrivals");
-
-  if (newArrivalsButton) {
-    newArrivalsButton.onclick = viewAllNewArrivals;
-  }
+  /* New Arrivals section removed */
 
   /* Navigation and cart */
   $("backHomeBtn").onclick = () => showPage("home");
@@ -1569,8 +1562,6 @@ function bindEvents() {
       renderCart();
 
       renderClearanceSale();
-      renderNewArrivals();
-
       if ($("resultsPage").classList.contains("active-page")) {
         renderResults();
       }
@@ -1641,9 +1632,7 @@ if (remove) {
 
   // Refresh product card quantities immediately
   renderClearanceSale();
-      renderNewArrivals();
-
-  if ($("resultsPage").classList.contains("active-page")) {
+      if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
   }
 
@@ -1665,8 +1654,6 @@ async function init() {
   await loadGoogleSheetProducts();
   renderCategories();
   renderClearanceSale();
-  renderNewArrivals();
-
   renderCart();
 }
 
