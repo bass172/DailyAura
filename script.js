@@ -1343,7 +1343,8 @@ function bindEvents() {
   });
 
   /* Homepage category tiles */
-\n\n  $("allCategoryTiles").addEventListener("click", e => {
+
+  $("allCategoryTiles").addEventListener("click", e => {
     const b = e.target.closest("[data-category]");
     if (b) selectCategory(b.dataset.category);
   });
