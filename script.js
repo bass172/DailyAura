@@ -211,7 +211,7 @@ async function loadGoogleSheetProducts() {
   let firebaseMessage = "Firebase was not initialized.";
   try {
     if (window.firebase && firebase.apps.length) {
-      const snapshot = await firebase.firestore().collection("publicCatalog").doc("items").collection("products").get();
+      const snapshot = await Promise.race([firebase.firestore().collection("publicCatalog").doc("items").collection("products").get(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firebase catalogue request timed out after 12 seconds")),12000))]);
       const rows = [];
       snapshot.docs.forEach(doc => {
         const p = doc.data() || {};
