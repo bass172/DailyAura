@@ -969,3 +969,8 @@
 .checkout-summary .summary-row{gap:12px;line-height:1.4}
 .checkout-summary .summary-row span{min-width:0}
 @media(max-width:600px){.cart-bottom{padding:15px}.cart-price-details .cart-order-total{font-size:16px}}
+
+
+/* Catalogue connection diagnostics */
+.catalog-connection-status{display:none;margin:12px auto;padding:10px 14px;max-width:1200px;border:1px solid #d8e9e3;border-radius:12px;background:#f4faf7;color:#355d50;font-size:13px;line-height:1.5;}
+.catalog-connection-status.visible{display:block;}
