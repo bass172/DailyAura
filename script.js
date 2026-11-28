@@ -1284,11 +1284,20 @@ function bindEvents() {
     }
 
     /* Update discount badge */
-    const badge = card.querySelector(".badge");
-
-    if (badge) {
-      badge.textContent = discount ? `${discount}% OFF` : "";
-      badge.style.display = discount ? "" : "none";
+    const discountBadge = card.querySelector(".premium-discount-badge");
+    if (discountBadge) {
+      discountBadge.textContent = discount ? `${discount}% OFF` : "";
+      discountBadge.style.display = discount ? "" : "none";
+    }
+    let stockBadge = card.querySelector(".out-of-stock-badge");
+    const selectedProduct = products.find(x => String(x.id) === String(productId));
+    if (selectedProduct?.outOfStock && !stockBadge) {
+      stockBadge = document.createElement("span");
+      stockBadge.className = "badge out-of-stock-badge";
+      stockBadge.textContent = "OUT OF STOCK";
+      card.querySelector(".product-image-wrap")?.appendChild(stockBadge);
+    } else if (!selectedProduct?.outOfStock && stockBadge) {
+      stockBadge.remove();
     }
   });
     /* Product and cart actions */
