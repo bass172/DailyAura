@@ -1610,11 +1610,17 @@ async function init() {
 
   bindEvents();
 
-  await loadGoogleSheetProducts();
-  const catalogStatus=document.getElementById('catalogConnectionStatus');if(catalogStatus&&window.DAILY_AURA_CATALOG_STATUS){catalogStatus.textContent=window.DAILY_AURA_CATALOG_STATUS;catalogStatus.classList.add('visible');}
-  renderCategories();
-  renderClearanceSale();
-  renderCart();
+  const catalogStatus=document.getElementById('catalogConnectionStatus');
+  try {
+    await loadGoogleSheetProducts();
+    if(catalogStatus){catalogStatus.textContent=window.DAILY_AURA_CATALOG_STATUS||'Catalogue loaded, but no diagnostic status was returned.';catalogStatus.classList.add('visible');}
+    renderCategories();
+    renderClearanceSale();
+    renderCart();
+  } catch(error) {
+    console.error('DailyAura initialization failed:',error);
+    if(catalogStatus){catalogStatus.textContent='Storefront error: '+(error?.message||String(error))+' — open browser console for details.';catalogStatus.classList.add('visible');}
+  }
 }
 
 init();
