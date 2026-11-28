@@ -858,7 +858,7 @@ function renderCart() {
       <div class="empty-state">
         <span>🛒</span>
         <h3>Your cart is empty</h3>
-        <p>Add something you love.</p>
+        <p>Add something you love.</p><button type="button" class="primary-button cart-empty-browse" id="emptyCartBrowse">Browse products</button>
       </div>
     `;
   } else {
@@ -929,7 +929,9 @@ function openCheckout() {
 }
 
 function renderCheckoutSummary() {
+  const itemCount = cart.reduce((total, item) => total + item.qty, 0);
   $("checkoutSummary").innerHTML =
+    `<div class="checkout-summary-heading"><strong>Order review</strong><span>${itemCount} item${itemCount === 1 ? "" : "s"}</span></div>` +
     cart.map(i => `
       <div class="summary-row">
         <span>
@@ -967,20 +969,26 @@ function whatsappCheckout(formData) {
   ).join("\n");
 
   const text = `
-Hello DailyAura! I'd like to place an order:
+🛍️ *DAILYAURA ORDER REQUEST*
+
+Hello DailyAura! I would like to place this order:
 
 ${items}
 
-Total Savings: ${money(cartSavings())}
-Order Total: ${money(cartTotal())}
+━━━━━━━━━━━━━━
+*Total MRP:* ${money(cartMrpTotal())}
+*Savings:* ${money(cartSavings())}
+*Order Total:* ${money(cartTotal())}
+━━━━━━━━━━━━━━
 
-Customer: ${formData.name}
+👤 *Customer Details*
+Name: ${formData.name}
 Mobile: ${formData.phone}
 Address: ${formData.address}
 City/Town: ${formData.city}
 PIN Code: ${formData.pin}
 
-Please confirm availability and delivery details.
+Please confirm product availability, delivery charges (if any), and estimated delivery time. Thank you!
 `;
 
   const url =
