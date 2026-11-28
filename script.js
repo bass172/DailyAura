@@ -352,114 +352,46 @@ function updateCardQuantityUI(card, productId) {
 function productCard(g) {
   const p = getSelectedVariantForGroup(g);
   const d = discountOf(p);
-
   const hasVariants = g.rows.length > 1;
-
   return `
-    <article class="product-card">
-      <div class="product-image-wrap">
-        <span class="badge" data-card-discount>
-          ${d ? `${d}% OFF` : ""}
-        </span>
-
+    <article class="product-card premium-product-card">
+      <div class="product-image-wrap premium-product-image-wrap">
+        ${d ? `<span class="badge premium-discount-badge">${d}% OFF</span>` : ""}
         ${productImage(g)}
-
-        <span class="product-placeholder ${g.image ? "hidden" : ""}">
-          🧴
-        </span>
+        <span class="product-placeholder ${g.image ? "hidden" : ""}">🧴</span>
       </div>
-
-      <div class="product-info">
-        <div class="product-brand">${safeText(g.brand)}</div>
-
-        <div class="product-name">${safeText(g.name)}</div>
-
-        ${
-          hasVariants
-            ? `
-              <label class="card-variant-label">
-                Choose Size
-                <select class="card-variant-select" data-group-key="${safeText(g.groupKey)}">
-                  ${g.rows.map(v => `
-                    <option
-                      value="${safeText(v.id)}"
-                      data-price="${v.price}"
-                      data-mrp="${v.mrp}"
-                      data-variant="${safeText(v.variant)}"
-                      ${v.id === p.id ? "selected" : ""}
-                    >
-                      ${safeText(v.variant)} — ${money(v.price)}
-                    </option>
-                  `).join("")}
-                </select>
-              </label>
-            `
-            : `
-              <p class="product-variant">
-                ${safeText(p.variant || p.subcategory || "")}
-              </p>
-            `
-        }
-
-        <div class="price-line">
-          <span class="price" data-card-price>
-            ${money(p.price)}
-          </span>
-
-          <span class="mrp" data-card-mrp>
-            ${p.mrp > p.price ? money(p.mrp) : ""}
-          </span>
-
-          <span class="discount" data-card-discount-text>
-            ${d ? `${d}% OFF` : ""}
-          </span>
+      <div class="product-info premium-product-info">
+        <div class="product-brand premium-product-brand">${safeText(g.brand)}</div>
+        <div class="product-name premium-product-name">${safeText(g.name)}</div>
+        ${hasVariants ? `
+          <label class="card-variant-label premium-variant-label">
+            <span>Available sizes</span>
+            <select class="card-variant-select" data-group-key="${safeText(g.groupKey)}">
+              ${g.rows.map(v => `<option value="${safeText(v.id)}" data-price="${v.price}" data-mrp="${v.mrp}" data-variant="${safeText(v.variant)}" ${v.id === p.id ? "selected" : ""}>${safeText(v.variant)} · ${money(v.price)}</option>`).join("")}
+            </select>
+          </label>
+        ` : `<p class="product-variant premium-product-variant">${safeText(p.variant || p.subcategory || "")}</p>`}
+        <div class="price-line premium-price-line">
+          <span class="price" data-card-price>${money(p.price)}</span>
+          <span class="mrp" data-card-mrp>${p.mrp > p.price ? money(p.mrp) : ""}</span>
+          <span class="discount" data-card-discount-text>${d ? `${d}% OFF` : ""}</span>
         </div>
-
-       <div class="card-actions">
-
-  ${
-    getCartQuantity(p.id) > 0
-      ? `
-        <div class="card-quantity-control">
-          <button
-            class="card-qty-btn"
-            data-card-dec="${safeText(p.id)}"
-          >−</button>
-
-          <span class="card-qty-value">
-            ${getCartQuantity(p.id)}
-          </span>
-
-          <button
-            class="card-qty-btn"
-            data-card-inc="${safeText(p.id)}"
-          >+</button>
+        <div class="card-actions premium-card-actions">
+          ${getCartQuantity(p.id) > 0 ? `
+            <div class="card-quantity-control">
+              <button class="card-qty-btn" data-card-dec="${safeText(p.id)}" aria-label="Decrease quantity">−</button>
+              <span class="card-qty-value">${getCartQuantity(p.id)}</span>
+              <button class="card-qty-btn" data-card-inc="${safeText(p.id)}" aria-label="Increase quantity">+</button>
+            </div>
+          ` : `<button class="add-button premium-add-button" data-add="${safeText(p.id)}">＋ Add to cart</button>`}
+          <button class="details-button premium-details-button" data-details="${safeText(p.id)}">View</button>
         </div>
-      `
-      : `
-        <button
-          class="add-button"
-          data-add="${safeText(p.id)}"
-        >
-          + Add to cart
-        </button>
-      `
-  }
-
-  <button
-    class="details-button"
-    data-details="${safeText(p.id)}"
-  >
-    Details
-  </button>
-
-</div>
       </div>
     </article>
   `;
 }
 
-/* ---------- HOMEPAGE CATEGORIES ---------- */
+/* ---------- HOMEPAGE CATEGORIES */ ---------- */
 
 function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
 function renderCategories(){const cats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
