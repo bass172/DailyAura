@@ -338,7 +338,7 @@ function productCard(g) {
           <label class="card-variant-label premium-variant-label">
             <span>Available sizes</span>
             <select class="card-variant-select" data-group-key="${safeText(g.groupKey)}">
-              ${g.rows.map(v => `<option value="${safeText(v.id)}" data-image="${safeText(v.image||g.image||"")}" data-price="${v.price}" data-mrp="${v.mrp}" data-variant="${safeText(v.variant)}" ${v.id === p.id ? "selected" : ""}>${safeText(v.variant)} · ${money(v.price)}</option>`).join("")}
+              ${g.rows.map(v => `<option value="${safeText(v.id)}" data-image="${safeText(v.image||g.image||"")}" data-price="${v.price}" data-mrp="${v.mrp}" data-variant="${safeText(v.variant)}" ${v.id === p.id ? "selected" : ""}>${safeText(v.variant)}${v.outOfStock ? " · Out of stock" : ""} · ${money(v.price)}</option>`).join("")}
             </select>
           </label>
         ` : `<p class="product-variant premium-product-variant">${safeText(p.variant || p.subcategory || "")}</p>`}
@@ -483,7 +483,7 @@ function searchTermsMatch(query, searchableText) {
   if (searchableText.includes(q)) return true;
   const terms = q.split(" ").filter(Boolean);
   return terms.every(term => {
-    if (searchableText.split(" ").some(word => word.startsWith(term))) return true;
+    if (term.length >= 2 && searchableText.split(" ").some(word => word.startsWith(term))) return true;
     // Avoid fuzzy substring matches on short tokens (e.g. "de" matching "deo").
     // Synonyms only activate when the query token is an exact alias or a full word.
     const group = SEARCH_SYNONYM_GROUPS.find(list =>
@@ -1029,7 +1029,7 @@ ${selected.mrp > selected.price
                 ${variants.map((v, i) => `
                   <option value="${i}"
                     ${i === detailVariantIndex ? "selected" : ""}>
-                    ${safeText(v.variant || "Variant")}
+                    ${safeText(v.variant || "Variant")}${v.outOfStock ? " · Out of stock" : ""}
                     — ${money(v.price)}
                   </option>
                 `).join("")}
