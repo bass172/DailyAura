@@ -1377,6 +1377,11 @@ function bindEvents() {
     }
   });
 
+  /* Homepage hero and promotional calls-to-action */
+  $("heroShopNow").onclick = () => selectCategory("All");
+  $("heroExploreCategories").onclick = () => $("categoriesSection")?.scrollIntoView({behavior:"smooth",block:"start"});
+  $("promoBrowse").onclick = () => selectCategory("All");
+
   /* Homepage buttons */
   $("viewAllCategories").onclick =
     () => selectCategory("All");
