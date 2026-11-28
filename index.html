@@ -25,14 +25,10 @@
     </form>
     <div id="searchSuggestions" class="search-suggestions hidden" role="listbox"></div>
   </div>
-    <div class="header-actions">
-      <button class="icon-button cart-header" id="openCartBtn" aria-label="Open shopping cart">🛒 <span class="cart-count" id="cartCount">0</span></button>
-    </div>
   </header>
 
 
   <main>
-    <div id="catalogConnectionStatus" class="catalog-connection-status visible" role="status" aria-live="polite">Connecting to DailyAura catalogue…</div>
     <section id="homePage" class="page active-page">
       <section class="hero">
         <div class="hero-copy">
@@ -60,31 +56,28 @@
         <div class="product-grid clearance-grid" id="clearanceGrid"></div>
       </section>
       <section class="section categories-section" id="categoriesSection">
-        <div class="section-heading"><div><p class="eyebrow">EXPLORE</p><h2>Shop by category</h2></div><button class="text-button" id="viewAllCategories">View all →</button></div>
-        <div class="category-tiles" id="categoryTiles"></div>
+        <div class="section-heading"><div><p class="eyebrow">EXPLORE</p><h2>Shop by category</h2></div></div>
+        <div class="category-tiles category-grid-home" id="categoryTiles"></div>
       </section>
       
-      <section class="promo-band homepage-promo">
-        <div><p class="eyebrow">YOUR DAILY ROUTINE, MADE EASY</p><h2>Little essentials.<br>Big everyday joy.</h2><p>Find beauty, care and home essentials for your everyday needs.</p></div>
-        <button class="primary-button" id="promoBrowse">Explore the collection →</button>
-      </section>
     </section>
 
     <section id="resultsPage" class="page">
       <div class="results-header"><div><button class="back-button" id="backHomeBtn">← Home</button><p class="eyebrow">YOUR SEARCH</p><h1 id="resultsTitle">Search products</h1><p id="resultsMeta" class="muted"></p></div></div>
       <div class="catalog-layout">
-        <div class="catalog-content"><div id="categorySubchips" class="category-subchips" aria-label="Subcategories"></div><div class="catalog-toolbar"><span id="resultCount">Products</span><div class="browse-controls"><label class="sort-control"><span class="control-icon" aria-hidden="true">↕</span><span class="control-label">Sort</span><select id="sortSelect" aria-label="Sort products"><option value="popular">Recommended</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select></label><button type="button" id="openBrandFilter" class="browse-filter-button"><span aria-hidden="true">☷</span><span class="control-label">Filter</span><span id="brandFilterBadge" class="filter-badge hidden">0</span></button></div></div><div id="resultsGrid" class="product-grid"></div><div id="emptyResults" class="empty-state hidden"><span>⌕</span><h3>No products found</h3><p>Try another search or remove some filters.</p><button class="primary-button" id="emptyResetBtn">Clear filters</button></div></div>
+        <div class="catalog-content"><div id="categorySubchips" class="category-subchips" aria-label="Subcategories"></div><div class="catalog-toolbar"><span id="resultCount">Products</span><div class="browse-controls"><label class="sort-control"><span class="control-icon" aria-hidden="true">↕</span><span class="control-label">Sort</span><select id="sortSelect" aria-label="Sort products"><option value="popular">Recommended</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="discount-desc">Discount: High to Low</option></select></label><button type="button" id="openBrandFilter" class="browse-filter-button"><span aria-hidden="true">☷</span><span class="control-label">Filter</span><span id="brandFilterBadge" class="filter-badge hidden">0</span></button></div></div><div id="resultsGrid" class="product-grid"></div><div id="emptyResults" class="empty-state hidden"><span>⌕</span><h3>No products found</h3><p>Try another search or remove some filters.</p><button class="primary-button" id="emptyResetBtn">Clear filters</button></div></div>
       </div>
     </section>
 
     <section id="categoriesPage" class="page">
-      <div class="results-header"><div><button class="back-button" id="backCategoriesHome">← Home</button><p class="eyebrow">EXPLORE DAILY AURA</p><h1>All Categories</h1><p class="muted">Choose a category to browse its products.</p></div></div>
+      <div class="results-header"><div><button class="back-button" id="backCategoriesHome">← Home</button><p class="eyebrow">EXPLORE DAILY AURA</p><h1>All Categories</h1><p class="muted">Choose a category to explore.</p></div></div>
       <section class="section all-categories-section"><div class="category-tiles all-category-tiles" id="allCategoryTiles"></div></section>
     </section>
     
   </main>
 
-  <div id="brandFilterModal" class="brand-filter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="brandFilterTitle"><div class="brand-filter-card"><div class="brand-filter-header"><h2 id="brandFilterTitle">Filters</h2><button type="button" id="closeBrandFilter" aria-label="Close filters">×</button></div><p class="brand-filter-subtitle">Filter products by brand and discount.</p><label class="filter-modal-section-title" for="brandSearchInput">Brand</label><input id="brandSearchInput" type="search" placeholder="Search brands…" aria-label="Search brands"><div id="brandFilterChoices" class="brand-filter-choices"></div><div class="filter-modal-section-title">Discount</div><div id="discountFilterChoices" class="discount-filter-choices"><label class="discount-choice"><input type="checkbox" value="10"><span>10% and above</span></label><label class="discount-choice"><input type="checkbox" value="20"><span>20% and above</span></label><label class="discount-choice"><input type="checkbox" value="30"><span>30% and above</span></label></div><div class="brand-filter-actions"><button type="button" id="resetBrandFilter" class="text-button">Reset</button><button type="button" id="applyBrandFilter" class="primary-button">Apply filters</button></div></div></div>
+  <section id="subcategoryPage" class="page"><div class="results-header"><div><button class="back-button" id="backSubcategoryHome">← Categories</button><p class="eyebrow">EXPLORE</p><h1 id="subcategoryPageTitle">Category</h1><p class="muted">Choose a subcategory to browse products.</p></div></div><section class="section"><div class="category-tiles subcategory-tiles" id="subcategoryTiles"></div></section></section>
+  <div id="brandFilterModal" class="brand-filter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="brandFilterTitle"><div class="brand-filter-card"><div class="brand-filter-header"><h2 id="brandFilterTitle">Filters</h2><button type="button" id="closeBrandFilter" aria-label="Close filters">×</button></div><p class="brand-filter-subtitle">Filter products by brand or category.</p><label class="filter-modal-section-title" for="brandSearchInput">Brand</label><input id="brandSearchInput" type="search" placeholder="Search brands…" aria-label="Search brands"><div id="brandFilterChoices" class="brand-filter-choices"></div><div class="filter-modal-section-title">Category</div><div id="categoryFilterChoices" class="brand-filter-choices"></div><div id="discountFilterChoices" class="discount-filter-choices hidden"><label class="discount-choice"><input type="checkbox" value="10"><span>10% and above</span></label><label class="discount-choice"><input type="checkbox" value="20"><span>20% and above</span></label><label class="discount-choice"><input type="checkbox" value="30"><span>30% and above</span></label></div><div class="brand-filter-actions"><button type="button" id="resetBrandFilter" class="text-button">Reset</button><button type="button" id="applyBrandFilter" class="primary-button">Apply filters</button></div></div></div>
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><button type="button" data-mobile-nav="home" class="mobile-nav-item active"><span>⌂</span><small>Home</small></button><button type="button" data-mobile-nav="categories" class="mobile-nav-item"><span>▦</span><small>Categories</small></button><button type="button" data-mobile-nav="search" class="mobile-nav-item"><span>⌕</span><small>Search</small></button><button type="button" data-mobile-nav="cart" class="mobile-nav-item"><span>🛒</span><small>Cart</small></button></nav>
   <footer class="site-footer"><div class="footer-brand"><strong>DailyAura</strong><p>Beauty, care and everyday essentials.</p></div><small>© <span id="year"></span> DailyAura. All rights reserved.</small></footer>
 
