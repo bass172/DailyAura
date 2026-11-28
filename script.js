@@ -496,7 +496,9 @@ function renderAllBestsellers() {
   $("bestsellersMeta").textContent = `${all.length} bestseller${all.length === 1 ? "" : "s"}`;
 }
 
-function renderClearanceSale(){const rows=products.filter(p=>p.active&&p.clearingOut);const groups=groupProducts(rows).slice(0,8);const grid=$("clearanceGrid");if(grid)grid.innerHTML=groups.map(productCard).join("")||`<div class="muted clearance-empty">Clearance Sale products will appear here when marked <strong>Clearing Out</strong> in Product Manager.</div>`;}\n\n/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
+function renderClearanceSale(){const rows=products.filter(p=>p.active&&p.clearingOut);const groups=groupProducts(rows).slice(0,8);const grid=$("clearanceGrid");if(grid)grid.innerHTML=groups.map(productCard).join("")||`<div class="muted clearance-empty">Clearance Sale products will appear here when marked <strong>Clearing Out</strong> in Product Manager.</div>`;}
+
+/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
 
 function renderNewArrivals() {
   const arrivals = products.filter(p => p.active && p.newArrival);
@@ -513,7 +515,9 @@ function renderNewArrivals() {
 
 /* ---------- PAGE NAVIGATION ---------- */
 
-function showPage(page){$("homePage").classList.toggle("active-page",page==="home");$("resultsPage").classList.toggle("active-page",page==="results");$("bestsellersPage")?.classList.toggle("active-page",page==="bestsellers");$("categoriesPage")?.classList.toggle("active-page",page==="categories");window.scrollTo({top:0,behavior:"smooth"});}\n\n/* ---------- SEARCH ---------- */
+function showPage(page){$("homePage").classList.toggle("active-page",page==="home");$("resultsPage").classList.toggle("active-page",page==="results");$("bestsellersPage")?.classList.toggle("active-page",page==="bestsellers");$("categoriesPage")?.classList.toggle("active-page",page==="categories");window.scrollTo({top:0,behavior:"smooth"});}
+
+/* ---------- SEARCH ---------- */
 
 function searchProducts(query) {
   currentQuery = query.trim();
@@ -846,7 +850,8 @@ function addToCart(id, variantOverride, quantity = 1) {
   saveCart();
   renderCart();
 
-  renderClearanceSale();\n      renderNewArrivals();
+  renderClearanceSale();
+      renderNewArrivals();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
