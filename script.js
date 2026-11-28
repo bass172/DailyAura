@@ -57,6 +57,7 @@ let currentQuery = "";
 let selectedCategory = "All";
 let selectedSubcategory = "All";
 let stagedBrandFilters = new Set();
+let stagedDiscountFilters = new Set();
 
 let activeBrandFilters = new Set();
 let activeDiscounts = new Set();
@@ -676,86 +677,24 @@ function renderBrandFilterChoices(search="") {
 function updateBrandFilterBadge() {
   const badge = $("brandFilterBadge");
   if (!badge) return;
-  const total = activeBrandFilters.size + activeCategoryFilters.size + activeSubcategoryFilters.size + activeDiscounts.size;
+  const total = activeBrandFilters.size + activeDiscounts.size;
   badge.textContent = total;
   badge.classList.toggle("hidden", total === 0);
 }
 
 function openBrandFilters() {
   stagedBrandFilters = new Set(activeBrandFilters);
+  stagedDiscountFilters = new Set(activeDiscounts);
   $("brandSearchInput").value = "";
   renderBrandFilterChoices();
+  document.querySelectorAll("#discountFilterChoices input").forEach(cb => cb.checked = stagedDiscountFilters.has(Number(cb.value)));
   $("brandFilterModal").classList.remove("hidden");
 }
 function closeBrandFilters() { $("brandFilterModal").classList.add("hidden"); }
 
 /* ---------- FILTER OPTIONS ---------- */
 
-function renderFilterOptions() {
-  const brands = brandsForCurrentView();
-
-  const categories = [
-    ...new Set(products.map(p => p.category).filter(Boolean))
-  ].sort();
-
-  /* Brand filters */
-  $("brandFilters").innerHTML = brands.map(b => {
-    const count = products.filter(p => p.active && p.brand === b).length;
-    return `
-    <label class="filter-option-row">
-      <input type="checkbox" class="brand-filter" value="${safeText(b)}" ${activeBrandFilters.has(b) ? "checked" : ""}>
-      <span>${safeText(b)}</span><small>${count}</small>
-    </label>`;
-  }).join("");
-
-  /* Category filters */
-  $("categoryFilters").innerHTML = categories.map(c => {
-    const count = products.filter(p => p.active && p.category === c).length;
-    return `
-    <label class="filter-option-row">
-      <input type="checkbox" class="category-filter" value="${safeText(c)}" ${activeCategoryFilters.has(c) ? "checked" : ""}>
-      <span>${safeText(c)}</span><small>${count}</small>
-    </label>`;
-  }).join("");
-
-  /* Subcategory filters */
-  const subcategorySource = products.filter(p => {
-    if (!p.subcategory) return false;
-
-    if (
-      selectedCategory !== "All" &&
-      selectedCategory !== "Offers"
-    ) {
-      return p.category.toLowerCase() ===
-        selectedCategory.toLowerCase();
-    }
-
-    if (activeCategoryFilters.size) {
-      return activeCategoryFilters.has(p.category);
-    }
-
-    return true;
-  });
-
-  const subcategories = [
-    ...new Set(
-      subcategorySource.map(p => p.subcategory).filter(Boolean)
-    )
-  ].sort();
-
-  const subcategoryContainer = $("subcategoryFilters");
-
-  if (subcategoryContainer) {
-    subcategoryContainer.innerHTML = subcategories.map(s => {
-      const count = products.filter(p => p.active && p.subcategory === s).length;
-      return `
-      <label class="filter-option-row">
-        <input type="checkbox" class="subcategory-filter" value="${safeText(s)}" ${activeSubcategoryFilters.has(s) ? "checked" : ""}>
-        <span>${safeText(s)}</span><small>${count}</small>
-      </label>`;
-    }).join("");
-  }
-  }
+function renderFilterOptions() { /* Filters are now contained in the toolbar modal. */ }
 
 /* ---------- EMPTY STATE ---------- */
 
@@ -1384,8 +1323,8 @@ function bindEvents() {
     if (!cb) return;
     cb.checked ? stagedBrandFilters.add(cb.value) : stagedBrandFilters.delete(cb.value);
   });
-  $("resetBrandFilter").onclick = () => { stagedBrandFilters.clear(); renderBrandFilterChoices($("brandSearchInput").value); };
-  $("applyBrandFilter").onclick = () => { activeBrandFilters = new Set(stagedBrandFilters); closeBrandFilters(); renderResults(); };
+  $("resetBrandFilter").onclick = () => { stagedBrandFilters.clear(); stagedDiscountFilters.clear(); renderBrandFilterChoices($("brandSearchInput").value); document.querySelectorAll("#discountFilterChoices input").forEach(cb => cb.checked = false); };
+  $("applyBrandFilter").onclick = () => { activeBrandFilters = new Set(stagedBrandFilters); activeDiscounts = new Set(stagedDiscountFilters); closeBrandFilters(); renderResults(); };
 
   /* Sorting */
   $("sortSelect").onchange = renderResults;
@@ -1408,22 +1347,6 @@ function bindEvents() {
     renderResults();
   });
 
-  /* Category filters */
-  $("categoryFilters").addEventListener("change", e => {
-    const c = e.target;
-
-    if (!c.matches(".category-filter")) return;
-
-    c.checked
-      ? activeCategoryFilters.add(c.value)
-      : activeCategoryFilters.delete(c.value);
-
-    /* Reset subcategory selections when categories change */
-    activeSubcategoryFilters.clear();
-
-    renderResults();
-  });
-
   /* Subcategory filters */
   const subcategoryContainer = $("subcategoryFilters");
 
@@ -1441,15 +1364,11 @@ function bindEvents() {
     });
   }
 
-  /* Discount filters */
-  document.querySelectorAll(".discount-filter").forEach(c => {
-    c.addEventListener("change", () => {
-      c.checked
-        ? activeDiscounts.add(Number(c.value))
-        : activeDiscounts.delete(Number(c.value));
-
-      renderResults();
-    });
+  /* Discount options are staged in the combined Filter modal. */
+  $("discountFilterChoices").addEventListener("change", e => {
+    const cb = e.target.closest("input[type=checkbox]");
+    if (!cb) return;
+    cb.checked ? stagedDiscountFilters.add(Number(cb.value)) : stagedDiscountFilters.delete(Number(cb.value));
   });
 
   /* Product card size selection */
