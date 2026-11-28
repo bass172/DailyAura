@@ -1016,7 +1016,7 @@ ${selected.mrp > selected.price
 
           <strong id="detailQty">${detailQty}</strong>
 
-          <button id="detailQtyPlus">+</button>
+          <button id="detailQtyPlus" ${selected.outOfStock ? "disabled aria-disabled='true'" : ""}>+</button>
         </div>
 
         <button class="primary-button full-width"
@@ -1047,6 +1047,8 @@ ${selected.mrp > selected.price
   };
 
   $("detailQtyPlus").onclick = () => {
+    const current = variants[detailVariantIndex] || variants[0];
+    if (current?.outOfStock) return;
     detailQty++;
     renderProductDetail();
   };
