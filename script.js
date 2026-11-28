@@ -1329,40 +1329,8 @@ function bindEvents() {
   /* Sorting */
   $("sortSelect").onchange = renderResults;
 
-  /* Clear filters */
-  $("clearFiltersBtn").onclick = clearFilters;
-
-  $("emptyResetBtn").onclick = clearFilters;
-
-  /* Brand filters */
-  $("brandFilters").addEventListener("change", e => {
-    const c = e.target;
-
-    if (!c.matches(".brand-filter")) return;
-
-    c.checked
-      ? activeBrandFilters.add(c.value)
-      : activeBrandFilters.delete(c.value);
-
-    renderResults();
-  });
-
-  /* Subcategory filters */
-  const subcategoryContainer = $("subcategoryFilters");
-
-  if (subcategoryContainer) {
-    subcategoryContainer.addEventListener("change", e => {
-      const c = e.target;
-
-      if (!c.matches(".subcategory-filter")) return;
-
-      c.checked
-        ? activeSubcategoryFilters.add(c.value)
-        : activeSubcategoryFilters.delete(c.value);
-
-      renderResults();
-    });
-  }
+  /* Clear filters: sidebar controls were removed; reset remains in modal. */
+  if ($("emptyResetBtn")) $("emptyResetBtn").onclick = clearFilters;
 
   /* Discount options are staged in the combined Filter modal. */
   $("discountFilterChoices").addEventListener("change", e => {
