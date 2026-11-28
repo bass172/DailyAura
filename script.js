@@ -337,6 +337,13 @@ function updateCardQuantityUI(card, productId) {
       Details
     </button>
   `;
+  const addButton = actions.querySelector('.add-button');
+  if (product?.outOfStock && addButton) {
+    addButton.disabled = true;
+    addButton.setAttribute('aria-disabled', 'true');
+    addButton.textContent = 'Out of Stock';
+  }
+  if (detailsButton) detailsButton.disabled = Boolean(product?.outOfStock);
 }
 function productCard(g) {
   const p = getSelectedVariantForGroup(g);
