@@ -264,7 +264,7 @@ async function loadGoogleSheetProducts() {
 function productImage(p) {
   return p.image
     ? `<img class="product-image"
-        src="${safeText(p.image)}"
+        src="${safeText(p.image)}" data-base-image="${safeText(p.image)}"
         alt="${safeText(p.name)}"
         loading="lazy"
         onerror="this.style.display='none';this.nextElementSibling?.classList.remove('hidden')">`
@@ -395,7 +395,7 @@ function productCard(g) {
           <label class="card-variant-label premium-variant-label">
             <span>Available sizes</span>
             <select class="card-variant-select" data-group-key="${safeText(g.groupKey)}">
-              ${g.rows.map(v => `<option value="${safeText(v.id)}" data-price="${v.price}" data-mrp="${v.mrp}" data-variant="${safeText(v.variant)}" ${v.id === p.id ? "selected" : ""}>${safeText(v.variant)} · ${money(v.price)}</option>`).join("")}
+              ${g.rows.map(v => `<option value="${safeText(v.id)}" data-image="${safeText(v.image||g.image||"")}" data-price="${v.price}" data-mrp="${v.mrp}" data-variant="${safeText(v.variant)}" ${v.id === p.id ? "selected" : ""}>${safeText(v.variant)} · ${money(v.price)}</option>`).join("")}
             </select>
           </label>
         ` : `<p class="product-variant premium-product-variant">${safeText(p.variant || p.subcategory || "")}</p>`}
@@ -1376,6 +1376,16 @@ function bindEvents() {
 
     if (detailsButton) {
       detailsButton.dataset.details = productId;
+    }
+
+    /* Update selected variant image on the product card */
+    const cardImage = card.querySelector(".product-image");
+    const variantImage = option.dataset.image || "";
+    if (cardImage && variantImage) {
+      cardImage.src = variantImage;
+      cardImage.style.display = "";
+    } else if (cardImage && !variantImage) {
+      cardImage.src = cardImage.dataset.baseImage || cardImage.src;
     }
 
     /* Update displayed price */
