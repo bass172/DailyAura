@@ -1024,8 +1024,8 @@ ${selected.mrp > selected.price
         </div>
 
         <button class="primary-button full-width"
-          id="detailAddBtn">
-          Add to cart · ${money(selected.price * detailQty)}
+          id="detailAddBtn" ${selected.outOfStock ? 'disabled aria-disabled="true"' : ""}>
+          ${selected.outOfStock ? "Out of Stock" : "Add to cart · " + money(selected.price * detailQty)}
         </button>
 
         <p class="small-note">
@@ -1371,7 +1371,14 @@ function bindEvents() {
         i => i.key === inc.dataset.cartInc
       );
 
-      if (item) item.qty++;
+      if (item) {
+        const product = products.find(p => String(p.id) === String(item.id));
+        if (product?.outOfStock) {
+          showToast("This product is currently out of stock");
+          return;
+        }
+        item.qty++;
+      }
 
       saveCart();
       renderCart();
