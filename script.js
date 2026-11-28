@@ -298,6 +298,7 @@ function updateCardQuantityUI(card, productId) {
   const qty = getCartQuantity(productId);
   const actions = card.querySelector(".card-actions");
   const detailsButton = card.querySelector(".details-button");
+  const product = products.find(x => String(x.id) === String(productId));
 
   if (!actions) return;
 
@@ -345,8 +346,8 @@ function productCard(g) {
     <article class="product-card premium-product-card">
       <div class="product-image-wrap premium-product-image-wrap">
         ${d ? `<span class="badge premium-discount-badge">${d}% OFF</span>` : ""}${p.outOfStock ? '<span class="badge out-of-stock-badge">OUT OF STOCK</span>' : ""}
-        ${productImage(g)}
-        <span class="product-placeholder ${g.image ? "hidden" : ""}">🧴</span>
+        ${productImage(p)}
+        <span class="product-placeholder ${p.image ? "hidden" : ""}">🧴</span>
       </div>
       <div class="product-info premium-product-info">
         <div class="product-brand premium-product-brand">${safeText(g.brand)}</div>
