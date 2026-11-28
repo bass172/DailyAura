@@ -1086,19 +1086,22 @@ ${selected.mrp > selected.price
     };
   }
 
-  $("detailQtyMinus").onclick = () => {
+  const detailMinusEl = $("detailQtyMinus");
+  if (detailMinusEl) detailMinusEl.onclick = () => {
     detailQty = Math.max(1, detailQty - 1);
     renderProductDetail();
   };
 
-  $("detailQtyPlus").onclick = () => {
+  const detailPlusEl = $("detailQtyPlus");
+  if (detailPlusEl) detailPlusEl.onclick = () => {
     const current = variants[detailVariantIndex] || variants[0];
     if (current?.outOfStock) return;
     detailQty++;
     renderProductDetail();
   };
 
-    $("detailAddBtn").onclick = () => {
+    const detailAddEl = $("detailAddBtn");
+    if (detailAddEl) detailAddEl.onclick = () => {
     addToCart(
       selected.id,
       selected.variant,
@@ -1475,7 +1478,8 @@ if (remove) {
   });
 
   /* Footer year */
-  $("year").textContent = new Date().getFullYear();
+  const footerYear = $("year");
+  if (footerYear) footerYear.textContent = new Date().getFullYear();
 }
 
 /* ---------- INITIALIZATION ---------- */
