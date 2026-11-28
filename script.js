@@ -214,7 +214,9 @@ async function loadGoogleSheetProducts() {
         subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",
         mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),
         image:v.image||p.image||"",
-        clearingOut:!!p.clearingOut,outOfStock:!!p.outOfStock,active:true
+        clearingOut:!!p.clearingOut,
+        outOfStock:!!(v.outOfStock??v.stockOut??p.outOfStock),
+        active:true
       }));
     });
     products = rows;
@@ -981,7 +983,7 @@ function renderProductDetail() {
         ${selected.image
           ? `<img src="${safeText(selected.image)}"
               alt="${safeText(selected.name)}"
-              onerror="this.remove()">`
+              onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','🧴')">`
           : "🧴"}
       </div>
 
