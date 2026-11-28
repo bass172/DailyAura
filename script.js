@@ -214,7 +214,7 @@ async function loadGoogleSheetProducts() {
         name:p.name||"Product",brand:p.brand||"Other",category:p.category||"Other",
         subcategory:p.subcategory||"",variant:v.label||v.size||p.size||"",
         mrp:Number(v.mrp??p.mrp??0),price:Number(v.sale??v.price??p.sale??0),
-        image:v.image||p.image||"",featured:!!p.featured,newArrival:!!p.newArrival,
+        image:v.image||p.image||"",
         clearingOut:!!p.clearingOut,outOfStock:!!p.outOfStock,active:true
       }));
     });
@@ -395,59 +395,11 @@ function productCard(g) {
 
 function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
 function renderCategories(){const productCats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))];const masterNames=catalogCategories.map(c=>String(c?.name||'').trim()).filter(Boolean);const cats=[...masterNames.filter(n=>productCats.some(p=>p.toLowerCase()===n.toLowerCase())),...productCats.filter(p=>!masterNames.some(n=>n.toLowerCase()===p.toLowerCase()))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
-/* ---------- HOMEPAGE BESTSELLERS ---------- */
-
-function getBestsellerGroups() {
-  const active = products.filter(p => p.active);
-  const selected = active.some(p => p.featured)
-    ? active.filter(p => p.featured)
-    : active;
-  return groupProducts(selected);
-}
-
-function renderHomeProducts() {
-  if (!$("homeProductGrid")) return;
-  const featured = getBestsellerGroups().slice(0, 8);
-  const viewAllCard = `
-    <button class="bestseller-view-all-card" type="button" data-view-all-bestsellers>
-      <span class="bestseller-view-all-icon">→</span>
-      <strong>View all</strong>
-      <small>See all bestsellers</small>
-    </button>
-  `;
-
-  $("homeProductGrid").innerHTML =
-    featured.map(productCard).join("") + viewAllCard;
-}
-
-function renderAllBestsellers() {
-  const all = getBestsellerGroups();
-  const grid = $("bestsellersAllGrid");
-  if (!grid) return;
-  grid.innerHTML = all.map(productCard).join("") || emptyMessageHTML();
-  $("bestsellersMeta").textContent = `${all.length} bestseller${all.length === 1 ? "" : "s"}`;
-}
-
 function renderClearanceSale(){const rows=products.filter(p=>p.active&&p.clearingOut);const groups=groupProducts(rows).slice(0,8);const grid=$("clearanceGrid");if(grid)grid.innerHTML=groups.map(productCard).join("")||`<div class="muted clearance-empty">Clearance Sale products will appear here when marked <strong>Clearing Out</strong> in Product Manager.</div>`;}
-
-/* ---------- HOMEPAGE NEW ARRIVALS ---------- */
-
-function renderNewArrivals() {
-  const arrivals = products.filter(p => p.active && p.newArrival);
-
-  const grouped = groupProducts(arrivals).slice(0, 8);
-
-  const grid = $("newArrivalsGrid");
-
-  if (!grid) return;
-
-  grid.innerHTML = grouped.map(productCard).join("") ||
-    `<div class="muted">New arrivals will appear here when marked in your Google Sheet.</div>`;
-}
 
 /* ---------- PAGE NAVIGATION ---------- */
 
-function showPage(page){$("homePage").classList.toggle("active-page",page==="home");$("resultsPage").classList.toggle("active-page",page==="results");$("bestsellersPage")?.classList.toggle("active-page",page==="bestsellers");$("categoriesPage")?.classList.toggle("active-page",page==="categories");window.scrollTo({top:0,behavior:"smooth"});}
+function showPage(page){$("homePage").classList.toggle("active-page",page==="home");$("resultsPage").classList.toggle("active-page",page==="results");$("categoriesPage")?.classList.toggle("active-page",page==="categories");window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ---------- SEARCH ---------- */
 
