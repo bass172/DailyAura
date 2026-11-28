@@ -972,5 +972,5 @@
 
 
 /* Catalogue connection diagnostics */
-.catalog-connection-status{display:none;margin:12px auto;padding:10px 14px;max-width:1200px;border:1px solid #d8e9e3;border-radius:12px;background:#f4faf7;color:#355d50;font-size:13px;line-height:1.5;}
+.catalog-connection-status{display:block;margin:12px auto;padding:10px 14px;max-width:1200px;border:1px solid #d8e9e3;border-radius:12px;background:#f4faf7;color:#355d50;font-size:13px;line-height:1.5;}
 .catalog-connection-status.visible{display:block;}
