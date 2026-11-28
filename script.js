@@ -1079,8 +1079,6 @@ function clearFilters() {
   activeCategoryFilters.clear();
   activeSubcategoryFilters.clear();
 
-  showNewArrivalsOnly = false;
-
   document.querySelectorAll(
     ".brand-filter, .category-filter, .subcategory-filter, .discount-filter"
   ).forEach(c => c.checked = false);
@@ -1100,8 +1098,6 @@ function selectCategory(category) {
   activeDiscounts.clear();
   activeCategoryFilters.clear();
   activeSubcategoryFilters.clear();
-
-  showNewArrivalsOnly = false;
 
   // Update active category in the navigation bar
   document.querySelectorAll(".nav-category").forEach(button => {
