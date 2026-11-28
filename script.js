@@ -825,6 +825,10 @@ function openCheckout() {
     showToast("Your cart is empty");
     return;
   }
+  if (cart.some(item => item.outOfStock)) {
+    showToast("Remove unavailable products before checkout");
+    return;
+  }
 
   closeCart();
 
