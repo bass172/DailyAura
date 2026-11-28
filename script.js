@@ -36,7 +36,6 @@ let activeDiscounts = new Set();
 let activeCategoryFilters = new Set();
 let activeSubcategoryFilters = new Set();
 
-let showNewArrivalsOnly = false;
 
 let detailProduct = null;
 let detailQty = 1;
@@ -117,10 +116,6 @@ function normalizeProduct(raw, index) {
     price: Number(get("SellingPrice", "price")) || 0,
 
     image: String(get("ImageURL", "image") || ""),
-
-    featured: yes(get("Featured")) || yes(get("Bestseller")),
-
-    newArrival: yes(get("NewArrival", "New Arrival", "New Arrivals")),
     clearingOut: yes(get("ClearingOut", "Clearing Out", "ClearanceSale")),
 
     active: true
@@ -258,8 +253,6 @@ function groupProducts(rows) {
         category: p.category,
         subcategory: p.subcategory,
         image: p.image,
-        featured: p.featured,
-        newArrival: p.newArrival,
         rows: []
       });
     }
@@ -270,14 +263,6 @@ function groupProducts(rows) {
 
     if (!g.image && p.image) {
       g.image = p.image;
-    }
-
-    if (p.featured) {
-      g.featured = true;
-    }
-
-    if (p.newArrival) {
-      g.newArrival = true;
     }
   });
 
@@ -443,7 +428,6 @@ document.querySelectorAll(".nav-category").forEach(button => {
   activeCategoryFilters.clear();
   activeSubcategoryFilters.clear();
 
-  showNewArrivalsOnly = false;
 
   document.querySelectorAll(
     ".discount-filter"
@@ -515,7 +499,6 @@ function getFilteredProducts() {
     list = list.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
   }
   if (selectedCategory === "Offers") list = list.filter(p => discountOf(p) > 0);
-  if (showNewArrivalsOnly) list = list.filter(p => p.newArrival);
   if (activeBrandFilters.size) list = list.filter(p => activeBrandFilters.has(p.brand));
   if (activeCategoryFilters.size) list = list.filter(p => activeCategoryFilters.has(p.category));
   if (activeSubcategoryFilters.size) list = list.filter(p => activeSubcategoryFilters.has(p.subcategory));
@@ -544,9 +527,7 @@ function renderResults() {
 
   let title;
 
-  if (showNewArrivalsOnly) {
-    title = "New Arrivals";
-  } else if (currentQuery) {
+  if (currentQuery) {
     title = `Results for “${currentQuery}”`;
   } else if (selectedCategory === "All") {
     title = "All products";
@@ -1129,33 +1110,6 @@ function selectCategory(category) {
       button.dataset.category === category
     );
   });
-
-  renderResults();
-
-  showPage("results");
-}
-/* ---------- VIEW ALL NEW ARRIVALS ---------- */
-
-function viewAllNewArrivals() {
-  currentQuery = "";
-
-  selectedCategory = "All";
-document.querySelectorAll(".nav-category").forEach(button => {
-  button.classList.toggle(
-    "active",
-    button.dataset.category === "All"
-  );
-});
-  activeBrandFilters.clear();
-  activeDiscounts.clear();
-  activeCategoryFilters.clear();
-  activeSubcategoryFilters.clear();
-
-  showNewArrivalsOnly = true;
-
-  document.querySelectorAll(
-    ".discount-filter"
-  ).forEach(cb => cb.checked = false);
 
   renderResults();
 
