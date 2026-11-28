@@ -297,53 +297,26 @@ function getCartQuantity(productId) {
 function updateCardQuantityUI(card, productId) {
   const qty = getCartQuantity(productId);
   const actions = card.querySelector(".card-actions");
-  const detailsButton = card.querySelector(".details-button");
   const product = products.find(x => String(x.id) === String(productId));
-
   if (!actions) return;
 
   actions.innerHTML = `
-    ${
-      qty > 0
-        ? `
-          <div class="card-quantity-control">
-            <button
-              class="card-qty-btn"
-              data-card-dec="${safeText(productId)}"
-            >−</button>
-
-            <span class="card-qty-value">${qty}</span>
-
-            <button
-              class="card-qty-btn"
-              data-card-inc="${safeText(productId)}"
-            >+</button>
-          </div>
-        `
-        : `
-          <button
-            class="add-button"
-            data-add="${safeText(productId)}"
-          >
-            + Add to cart
-          </button>
-        `
+    ${qty > 0
+      ? `
+        <div class="card-quantity-control">
+          <button class="card-qty-btn" data-card-dec="${safeText(productId)}">−</button>
+          <span class="card-qty-value">${qty}</span>
+          <button class="card-qty-btn" data-card-inc="${safeText(productId)}" ${product?.outOfStock ? "disabled aria-disabled='true'" : ""}>+</button>
+        </div>
+      `
+      : `
+        <button class="add-button" data-add="${safeText(productId)}" ${product?.outOfStock ? "disabled aria-disabled='true'" : ""}>
+          ${product?.outOfStock ? "Out of Stock" : "+ Add to cart"}
+        </button>
+      `
     }
-
-    <button
-      class="details-button"
-      data-details="${safeText(productId)}"
-    >
-      Details
-    </button>
+    <button class="details-button" data-details="${safeText(productId)}">Details</button>
   `;
-  const addButton = actions.querySelector('.add-button');
-  if (product?.outOfStock && addButton) {
-    addButton.disabled = true;
-    addButton.setAttribute('aria-disabled', 'true');
-    addButton.textContent = 'Out of Stock';
-  }
-  if (detailsButton) detailsButton.disabled = Boolean(product?.outOfStock);
 }
 function productCard(g) {
   const p = getSelectedVariantForGroup(g);
@@ -378,7 +351,7 @@ function productCard(g) {
             <div class="card-quantity-control">
               <button class="card-qty-btn" data-card-dec="${safeText(p.id)}" aria-label="Decrease quantity">−</button>
               <span class="card-qty-value">${getCartQuantity(p.id)}</span>
-              <button class="card-qty-btn" data-card-inc="${safeText(p.id)}" aria-label="Increase quantity">+</button>
+              <button class="card-qty-btn" data-card-inc="${safeText(p.id)}" aria-label="Increase quantity" ${p.outOfStock ? "disabled aria-disabled='true'" : ""}>+</button>
             </div>
           ` : `<button class="add-button premium-add-button" data-add="${safeText(p.id)}" ${p.outOfStock?'disabled aria-disabled="true"':""}>${p.outOfStock?"Out of Stock":"＋ Add to cart"}</button>`}
           <button class="details-button premium-details-button" data-details="${safeText(p.id)}">View</button>
