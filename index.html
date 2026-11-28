@@ -73,16 +73,6 @@
     <section id="resultsPage" class="page">
       <div class="results-header"><div><button class="back-button" id="backHomeBtn">← Home</button><p class="eyebrow">YOUR SEARCH</p><h1 id="resultsTitle">Search products</h1><p id="resultsMeta" class="muted"></p></div></div>
       <div class="catalog-layout">
-        <aside class="filter-panel">
-          <div class="filter-head"><h3>Filters</h3><button id="clearFiltersBtn" class="text-button">Clear</button></div>
-          <div class="filter-group"><h4>Brand</h4><div id="brandFilters" class="filter-options"></div></div>
-          <div class="filter-group"><h4>Discount</h4><div class="filter-options">
-            <label><input type="checkbox" class="discount-filter" value="10"> 10% & above</label>
-            <label><input type="checkbox" class="discount-filter" value="20"> 20% & above</label>
-            <label><input type="checkbox" class="discount-filter" value="30"> 30% & above</label>
-          </div></div>
-          <div class="filter-group"><h4>Category</h4><div id="categoryFilters" class="filter-options"></div></div>
-        </aside>
         <div class="catalog-content"><div id="categorySubchips" class="category-subchips" aria-label="Subcategories"></div><div class="catalog-toolbar"><span id="resultCount">Products</span><div class="browse-controls"><label class="sort-control"><span class="control-icon" aria-hidden="true">↕</span><span class="control-label">Sort</span><select id="sortSelect" aria-label="Sort products"><option value="popular">Recommended</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select></label><button type="button" id="openBrandFilter" class="browse-filter-button"><span aria-hidden="true">☷</span><span class="control-label">Filter</span><span id="brandFilterBadge" class="filter-badge hidden">0</span></button></div></div><div id="resultsGrid" class="product-grid"></div><div id="emptyResults" class="empty-state hidden"><span>⌕</span><h3>No products found</h3><p>Try another search or remove some filters.</p><button class="primary-button" id="emptyResetBtn">Clear filters</button></div></div>
       </div>
     </section>
@@ -101,7 +91,7 @@
     </section>
   </main>
 
-  <div id="brandFilterModal" class="brand-filter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="brandFilterTitle"><div class="brand-filter-card"><div class="brand-filter-header"><h2 id="brandFilterTitle">Filter by brand</h2><button type="button" id="closeBrandFilter" aria-label="Close brand filters">×</button></div><p class="brand-filter-subtitle">Choose one or more brands from this category.</p><input id="brandSearchInput" type="search" placeholder="Search brands…" aria-label="Search brands"><div id="brandFilterChoices" class="brand-filter-choices"></div><div class="brand-filter-actions"><button type="button" id="resetBrandFilter" class="text-button">Reset</button><button type="button" id="applyBrandFilter" class="primary-button">Apply filters</button></div></div></div>
+  <div id="brandFilterModal" class="brand-filter-modal hidden" role="dialog" aria-modal="true" aria-labelledby="brandFilterTitle"><div class="brand-filter-card"><div class="brand-filter-header"><h2 id="brandFilterTitle">Filters</h2><button type="button" id="closeBrandFilter" aria-label="Close filters">×</button></div><p class="brand-filter-subtitle">Filter products by brand and discount.</p><label class="filter-modal-section-title" for="brandSearchInput">Brand</label><input id="brandSearchInput" type="search" placeholder="Search brands…" aria-label="Search brands"><div id="brandFilterChoices" class="brand-filter-choices"></div><div class="filter-modal-section-title">Discount</div><div id="discountFilterChoices" class="discount-filter-choices"><label class="discount-choice"><input type="checkbox" value="10"><span>10% and above</span></label><label class="discount-choice"><input type="checkbox" value="20"><span>20% and above</span></label><label class="discount-choice"><input type="checkbox" value="30"><span>30% and above</span></label></div><div class="brand-filter-actions"><button type="button" id="resetBrandFilter" class="text-button">Reset</button><button type="button" id="applyBrandFilter" class="primary-button">Apply filters</button></div></div></div>
   <footer class="site-footer"><div class="footer-brand"><strong>DailyAura</strong><p>Beauty, care and everyday essentials.</p></div><small>© <span id="year"></span> DailyAura. All rights reserved.</small></footer>
 
   <div class="overlay hidden" id="overlay"></div>
