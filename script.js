@@ -410,7 +410,7 @@ function productCard(g) {
   `;
 }
 
-/* ---------- HOMEPAGE CATEGORIES */ ---------- */
+/* ---------- HOMEPAGE CATEGORIES ---------- */
 
 function categoryIconFor(name){const meta=CATEGORY_META.find(c=>c.name.toLowerCase()===String(name).toLowerCase());if(meta)return meta.icon;const n=String(name).toLowerCase();if(n.includes("baby"))return "👶";if(n.includes("oral"))return "🦷";if(n.includes("men"))return "🧔";if(n.includes("home"))return "🏠";if(n.includes("food"))return "🍪";return "🛍️";}
 function renderCategories(){const cats=[...new Set(products.filter(p=>p.active).map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));const tile=name=>`<button class="category-tile" data-category="${safeText(name)}"><span class="category-icon">${categoryIconFor(name)}</span><strong>${safeText(name)}</strong></button>`;$("categoryTiles").innerHTML=cats.slice(0,5).map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");const all=$("allCategoryTiles");if(all)all.innerHTML=cats.map(tile).join("")||CATEGORY_META.map(c=>tile(c.name)).join("");}
