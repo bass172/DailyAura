@@ -498,91 +498,77 @@ document.querySelectorAll(".nav-category").forEach(button => {
 
 /* ---------- FILTERING ---------- */
 
+/* ---------- SMART SEARCH ---------- */
+
+function normalizeSearchText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9\\s]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+const SEARCH_SYNONYM_GROUPS = [
+  ["face wash", "facewash", "cleanser", "cleansing"],
+  ["moisturizer", "moisturiser", "moisturizing cream", "hydrating cream"],
+  ["sunscreen", "sun screen", "sunblock", "spf"],
+  ["lipstick", "lip color", "lipcolour", "lip colour"],
+  ["eyeliner", "eye liner", "kajal"],
+  ["deodorant", "deo", "body spray"],
+  ["shampoo", "hair wash"],
+  ["conditioner", "hair conditioner"],
+  ["body wash", "shower gel"],
+  ["toothpaste", "dental paste"],
+  ["washing powder", "detergent", "laundry detergent"],
+  ["sanitary pad", "pads", "menstrual pad"],
+  ["perfume", "fragrance", "scent"],
+  ["compact", "face powder", "powder"],
+  ["foundation", "base makeup"],
+  ["mascara", "lash"],
+  ["hand wash", "liquid soap"]
+];
+
+function searchTermsMatch(query, searchableText) {
+  const q = normalizeSearchText(query);
+  if (!q) return true;
+  if (searchableText.includes(q)) return true;
+  const terms = q.split(" ").filter(Boolean);
+  return terms.every(term => {
+    if (searchableText.split(" ").some(word => word.startsWith(term))) return true;
+    const group = SEARCH_SYNONYM_GROUPS.find(list => list.some(alias => normalizeSearchText(alias) === term || normalizeSearchText(alias).includes(term)));
+    return group ? group.some(alias => searchableText.includes(normalizeSearchText(alias))) : false;
+  });
+}
+
+/* ---------- FILTERING ---------- */
+
 function getFilteredProducts() {
   let list = products.filter(p => p.active);
 
-  /* Search */
   if (currentQuery) {
-    const q = currentQuery
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, " ");
-
-    list = list.filter(p => {
-      const searchableText = [
-        p.id,
-        p.name,
-        p.brand,
-        p.category,
-        p.subcategory,
-        p.variant
-      ]
-        .join(" ")
-        .toLowerCase()
-        .replace(/\s+/g, " ");
-
-      return searchableText.includes(q);
-    });
+    list = list.filter(p => searchTermsMatch(currentQuery, normalizeSearchText([
+      p.id, p.name, p.brand, p.category, p.subcategory, p.variant,
+      p.productType, p.tags
+    ].join(" "))));
   }
 
-  /* Category */
-  if (
-    selectedCategory !== "All" &&
-    selectedCategory !== "Offers"
-  ) {
-    list = list.filter(
-      p => p.category.toLowerCase() ===
-        selectedCategory.toLowerCase()
-    );
+  if (selectedCategory !== "All" && selectedCategory !== "Offers") {
+    list = list.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
   }
-
-  /* Offers */
-  if (selectedCategory === "Offers") {
-    list = list.filter(p => discountOf(p) > 0);
-  }
-
-  /* New Arrivals */
-  if (showNewArrivalsOnly) {
-    list = list.filter(p => p.newArrival);
-  }
-
-  /* Brand */
-  if (activeBrandFilters.size) {
-    list = list.filter(
-      p => activeBrandFilters.has(p.brand)
-    );
-  }
-
-  /* Category filters */
-  if (activeCategoryFilters.size) {
-    list = list.filter(
-      p => activeCategoryFilters.has(p.category)
-    );
-  }
-
-  /* Subcategory filters */
-  if (activeSubcategoryFilters.size) {
-    list = list.filter(
-      p => activeSubcategoryFilters.has(p.subcategory)
-    );
-  }
-
-  /* Discount filters */
+  if (selectedCategory === "Offers") list = list.filter(p => discountOf(p) > 0);
+  if (showNewArrivalsOnly) list = list.filter(p => p.newArrival);
+  if (activeBrandFilters.size) list = list.filter(p => activeBrandFilters.has(p.brand));
+  if (activeCategoryFilters.size) list = list.filter(p => activeCategoryFilters.has(p.category));
+  if (activeSubcategoryFilters.size) list = list.filter(p => activeSubcategoryFilters.has(p.subcategory));
   if (activeDiscounts.size) {
     const minimum = Math.max(...activeDiscounts);
-
-    list = list.filter(
-      p => discountOf(p) >= minimum
-    );
+    list = list.filter(p => discountOf(p) >= minimum);
   }
 
-    /* Sorting */
   const sort = $("sortSelect")?.value || "popular";
-
-  if (selectedSubcategory !== "All") {
-    list = list.filter(p => p.subcategory === selectedSubcategory);
-  }
-
+  if (selectedSubcategory !== "All") list = list.filter(p => p.subcategory === selectedSubcategory);
   if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
   else if (sort === "name-asc" || sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
@@ -590,10 +576,11 @@ function getFilteredProducts() {
   else if (sort === "discount-desc" || (sort === "popular" && selectedCategory === "Offers")) list.sort((a, b) => discountOf(b) - discountOf(a));
 
   return groupProducts(list);
-  }
+}
 
-  
 /* ---------- RESULTS PAGE ---------- */
+
+
 
 function renderResults() {
   const list = getFilteredProducts();
@@ -636,8 +623,7 @@ function getCurrentCategoryProducts() {
   if (selectedCategory !== "All" && selectedCategory !== "Offers") base = base.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
   if (selectedCategory === "Offers") base = base.filter(p => discountOf(p) > 0);
   if (currentQuery) {
-    const q = currentQuery.toLowerCase().trim();
-    base = base.filter(p => [p.name,p.brand,p.category,p.subcategory,p.variant].join(" ").toLowerCase().includes(q));
+    base = base.filter(p => searchTermsMatch(currentQuery, normalizeSearchText([p.id,p.name,p.brand,p.category,p.subcategory,p.variant,p.productType,p.tags].join(" "))));
   }
   return base;
 }
