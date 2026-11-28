@@ -1639,7 +1639,8 @@ if (remove) {
   renderCart();
 
   // Refresh product card quantities immediately
-  renderClearanceSale();\n      renderNewArrivals();
+  renderClearanceSale();
+      renderNewArrivals();
 
   if ($("resultsPage").classList.contains("active-page")) {
     renderResults();
